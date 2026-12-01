@@ -26,7 +26,7 @@ Eén lijn per punt volstaat. Wat klaar is, mag weg (of vink het af met `[x]`).
   zet de rij *openPerLeerling* in *Instellingen* van elke vestiging.
 - [ ] In de casemap de bestanden uit *nieuw met 20X7* over de oude zetten
   (`invoer_MetWear_4e_jaar.xlsx` en `script/motor.py`, `teken.py`,
-  `genereer.py`). Anders valt 20X7 weg bij de volgende `genereer.py`.
+  `genereer.py`; versie van 1 december 14 u, met het eindejaar). Anders valt 20X7 weg bij de volgende `genereer.py`.
 - [ ] In **Beheer** per leerling 20X7 aanvinken (of *voor iedereen*), en
   eventueel *zelfcontrole aan*.
 

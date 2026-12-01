@@ -620,13 +620,14 @@ async function kiesJaar(win, jaar) {
   const jaarOptiesX7 = [...doc.querySelector('[data-role="kies-jaar"]').options].map((o) => o.value);
   check("extra jaar 20X7 in de keuzelijst van Lotte", jaarOptiesX7.indexOf("20X7") !== -1, jaarOptiesX7);
   await kiesJaar(w, "20X7");
-  check("extra jaar: aankopen, verkopen en financiële verrichtingen, alles in één keer",
-    JSON.stringify(w.eval("CATEGORIE_VOLGORDE")) === JSON.stringify(["Aankopen", "Verkopen", "Financiële verrichtingen"]), w.eval("CATEGORIE_VOLGORDE"));
-  check("extra jaar: 5 AK, 5 VK, 5 bankuittreksels en 1 kasblad",
-    ["AK", "VK", "FIN", "KAS"].map((p) => w.eval("OPDRACHTEN").filter((o) => o.ref.indexOf(p) === 0).length).join() === "5,5,5,1");
+  check("extra jaar: aankopen, verkopen, financiële verrichtingen en eindejaar, alles in één keer",
+    JSON.stringify(w.eval("CATEGORIE_VOLGORDE")) === JSON.stringify(["Aankopen", "Verkopen", "Financiële verrichtingen", "Eindejaar"]), w.eval("CATEGORIE_VOLGORDE"));
+  check("extra jaar: 5 AK, 5 VK, 7 bankuittreksels, 1 kasblad en 3 eindejaarsdocumenten",
+    ["AK", "VK", "FIN", "KAS", "EJ"].map((p) => w.eval("OPDRACHTEN").filter((o) => o.ref.indexOf(p) === 0).length).join() === "5,5,7,1,3");
   const ctrl = w.eval("HANDMATIGE_CONTROLES").map((c) => c.id);
-  check("extra jaar: geen controles over btw, leningen of dagontvangsten",
-    !ctrl.some((id) => /fin-btw-betaald|fin-lening|fin-dagontvangsten|btw-/.test(id)) && ctrl.some((id) => /fin-580000/.test(id)) &&
+  check("extra jaar: geen controles over btw of dagontvangsten, wel over lening en eindejaar",
+    !ctrl.some((id) => /fin-btw-betaald|fin-dagontvangsten|btw-/.test(id)) && ctrl.some((id) => /fin-580000|fin-lening/.test(id)) &&
+    ctrl.some((id) => /ej-afschrijvingen/.test(id)) &&
     ctrl.some((id) => /taak-AK-604020/.test(id)), ctrl);
   check("extra jaar: niet indienen", w.APP.jaarSoort().indienen === false);
   await kiesJaar(w, "20X2");

@@ -7571,6 +7571,12 @@ var JAREN = {
     "categorie": "Alle documenten",
     "titel": "Document DOC_35",
     "doc": "20X6/DOC_35",
+    "hulpdocs": [
+     {
+      "doc": "20X6/DOC_17",
+      "titel": "Aflossingstabel lening KR-20X6-0412"
+     }
+    ],
     "relatie": "MetWear bv"
    }
   ],
@@ -7973,7 +7979,8 @@ var JAREN = {
   "categorieVolgorde": [
    "Aankopen",
    "Verkopen",
-   "Financiële verrichtingen"
+   "Financiële verrichtingen",
+   "Eindejaar"
   ],
   "opdrachten": [
    {
@@ -8084,7 +8091,13 @@ var JAREN = {
     "titel": "Bankuittreksel FIN04",
     "doc": "20X7/FIN04",
     "betaalstuk": true,
-    "relatie": "Restaurant Da Rossi bv"
+    "hulpdocs": [
+     {
+      "doc": "20X6/DOC_17",
+      "titel": "Aflossingstabel lening KR-20X6-0412"
+     }
+    ],
+    "relatie": "NovaBank - kredieten"
    },
    {
     "ref": "FIN05",
@@ -8092,7 +8105,29 @@ var JAREN = {
     "titel": "Bankuittreksel FIN05",
     "doc": "20X7/FIN05",
     "betaalstuk": true,
+    "relatie": "Restaurant Da Rossi bv"
+   },
+   {
+    "ref": "FIN06",
+    "categorie": "Financiële verrichtingen",
+    "titel": "Bankuittreksel FIN06",
+    "doc": "20X7/FIN06",
+    "betaalstuk": true,
     "relatie": "Geldautomaat NovaBank Leuven"
+   },
+   {
+    "ref": "FIN07",
+    "categorie": "Financiële verrichtingen",
+    "titel": "Bankuittreksel FIN07",
+    "doc": "20X7/FIN07",
+    "betaalstuk": true,
+    "hulpdocs": [
+     {
+      "doc": "20X6/DOC_17",
+      "titel": "Aflossingstabel lening KR-20X6-0412"
+     }
+    ],
+    "relatie": "NovaBank - kredieten"
    },
    {
     "ref": "KAS01",
@@ -8100,6 +8135,33 @@ var JAREN = {
     "titel": "Kasblad KAS01",
     "doc": "20X7/KAS01",
     "betaalstuk": true,
+    "relatie": "MetWear bv"
+   },
+   {
+    "ref": "EJ01",
+    "categorie": "Eindejaar",
+    "titel": "Eindejaar EJ01",
+    "doc": "20X7/EJ01",
+    "relatie": "MetWear bv"
+   },
+   {
+    "ref": "EJ02",
+    "categorie": "Eindejaar",
+    "titel": "Eindejaar EJ02",
+    "doc": "20X7/EJ02",
+    "hulpdocs": [
+     {
+      "doc": "20X6/DOC_17",
+      "titel": "Aflossingstabel lening KR-20X6-0412"
+     }
+    ],
+    "relatie": "MetWear bv"
+   },
+   {
+    "ref": "EJ03",
+    "categorie": "Eindejaar",
+    "titel": "Eindejaar EJ03",
+    "doc": "20X7/EJ03",
     "relatie": "MetWear bv"
    }
   ],
@@ -8554,21 +8616,28 @@ var JAREN = {
    ],
    "btw": [],
    "interne": [
-    "FIN05",
+    "FIN06",
     "KAS01"
    ],
    "leningOpname": [],
-   "afbetalingen": [],
-   "laatsteBank": "FIN05",
+   "afbetalingen": [
+    "FIN04",
+    "FIN07"
+   ],
+   "laatsteBank": "FIN07",
    "laatsteKas": "KAS01",
-   "eindejaar": {},
+   "eindejaar": {
+    "afschrijvingen": "EJ01",
+    "voorraad": "EJ03",
+    "lening": "EJ02"
+   },
    "tRekeningen": {
     "Aankopen": {
      "240200": {
       "D": [
        [
         "AK02",
-        1100
+        1200
        ]
       ],
       "C": []
@@ -8581,7 +8650,7 @@ var JAREN = {
        ],
        [
         "AK02",
-        256
+        277
        ],
        [
         "AK03",
@@ -8613,7 +8682,7 @@ var JAREN = {
        ],
        [
         "AK02",
-        1476
+        1597
        ],
        [
         "AK03",
@@ -8710,11 +8779,11 @@ var JAREN = {
        ],
        [
         "VK03",
-        1791
+        3727
        ],
        [
         "VK04",
-        1361
+        2178
        ]
       ],
       "C": [
@@ -8742,11 +8811,11 @@ var JAREN = {
        ],
        [
         "VK03",
-        311
+        647
        ],
        [
         "VK04",
-        236
+        378
        ]
       ]
      },
@@ -8777,11 +8846,11 @@ var JAREN = {
        ],
        [
         "VK03",
-        1430
+        3030
        ],
        [
         "VK04",
-        1250
+        2000
        ]
       ]
      },
@@ -8802,7 +8871,7 @@ var JAREN = {
        ],
        [
         "VK04",
-        125
+        200
        ]
       ],
       "C": []

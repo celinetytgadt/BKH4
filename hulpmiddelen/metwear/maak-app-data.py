@@ -40,7 +40,7 @@ JAREN = OrderedDict([
     ("20X4", {"fase": "Extra oefenmateriaal", "map": "20X4_extra_oefenmateriaal", "soort": "extra", "titel": "Extra oefenmateriaal"}),
     ("20X5", {"fase": "Remediëring", "map": "20X5_remediering", "soort": "remediering", "titel": "Remediëring"}),
     ("20X6", {"fase": "Conso2", "map": "20X6_conso2", "soort": "conso", "titel": "Consolidatie 2"}),
-    # Extra jaar: enkel aankopen, verkopen en betalingen, met gemengde boekingen
+    # Extra jaar: aankopen, verkopen, betalingen en eindejaar, met gemengde boekingen
     # op één document. De vakexpert zet het per leerling open (tabblad Beheer).
     ("20X7", {"fase": "Extra jaar", "map": "20X7_extra_jaar", "soort": "extrajaar", "titel": "Extra jaar"}),
 ])
@@ -377,8 +377,11 @@ def main():
                 lening_doc[m.group(1)] = (d["jaar"], d["naam"])
     loopt_tot = defaultdict(str)   # lening -> laatste boekjaar met een termijn
     for r in leningen:
-        if r[7]:
-            loopt_tot[r[0]] = max(loopt_tot[r[0]], r[7])
+        # Het jaar van de vervaldag (ook voor termijnen na het laatste boekjaar
+        # van de case, waar de kolom Boekjaar leeg is).
+        jaar_vd = str(r[2] or "")[-4:] or r[7]
+        if jaar_vd:
+            loopt_tot[r[0]] = max(loopt_tot[r[0]], jaar_vd)
 
     # Open facturen per partij aan het einde van elk jaar (voor de beginbalans).
     def open_bedrag(r):
