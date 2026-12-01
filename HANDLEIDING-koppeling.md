@@ -1,6 +1,6 @@
 # Koppeling met Google Sheets — installatie en gebruik
 
-Boekhoudapp 4e jaar (case MetWear, zes boekjaren). Dit werkt zoals in de app van kern 8,
+Boekhoudapp 4e jaar (case MetWear, zeven boekjaren). Dit werkt zoals in de app van kern 8,
 met één groot verschil:
 
 > **Eén Sheet en één script voor de drie vestigingen.** In kern 8 had elke
@@ -192,7 +192,7 @@ ze moet staan (enkel de documenten van die taak, zonder beginbalans). In de curs
 (20X1) staat álles al geboekt: de leerling ziet de documenten en de
 T-rekeningen, zonder redeneerschema's.
 
-**Bewaren.** Alles (de zes jaren samen) blijft in de browser én gaat elke
+**Bewaren.** Alles (de zeven jaren samen) blijft in de browser én gaat elke
 twee minuten naar de Drive-map. Op een andere computer aanmelden = verder
 werken.
 

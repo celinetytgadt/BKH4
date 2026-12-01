@@ -465,7 +465,8 @@
     // vergeleken met deze momentopname, niet met de stand bij het antwoord.
     lokaalBijAanmelding = { leeg: !APP.heeftEigenBoekingen(), gewijzigd: APP.getWerk().gewijzigd || null };
     laadFeedbackUitBrowser();
-    APP.renderAlles();
+    // Ook de jaren die enkel voor deze leerling open staan (extra jaar).
+    APP.herlaadZichtbaarheid();
 
     haal(metAanmelding({ actie: "werk" }))
       .then(function (r) {
@@ -1250,10 +1251,24 @@
     schrijf(feedbackKey() + "_aanbevolen", JSON.stringify(window.AANBEVOLEN));
   }
 
+  /* De boekjaren die de vakexpert voor deze leerling apart openzette (het
+     extra jaar). Ook dat komt mee met de feedback en wordt onthouden, zodat
+     het menu er bij het openen meteen staat. Verandert er iets, dan wordt
+     de keuzelijst van de boekjaren opnieuw opgebouwd. */
+  function zetOpenJaren(lijst) {
+    var nieuw = Array.isArray(lijst) ? lijst : [];
+    var anders = JSON.stringify(nieuw) !== JSON.stringify(window.OPEN_JAREN || []);
+    window.OPEN_JAREN = nieuw;
+    schrijf(feedbackKey() + "_openJaren", JSON.stringify(nieuw));
+    return anders;
+  }
+
   function laadFeedbackUitBrowser() {
     feedback = {};
     try { window.AANBEVOLEN = JSON.parse(lees(feedbackKey() + "_aanbevolen") || "[]") || []; }
     catch (e) { window.AANBEVOLEN = []; }
+    try { window.OPEN_JAREN = JSON.parse(lees(feedbackKey() + "_openJaren") || "[]") || []; }
+    catch (e) { window.OPEN_JAREN = []; }
     try {
       var ruw = lees(feedbackKey());
       if (!ruw) return;
@@ -1324,7 +1339,8 @@
         feedback = nieuw;
         schrijf(feedbackKey(), JSON.stringify(feedback));
         zetAanbevolen(r.aanbevolen || []);
-        APP.renderAlles();
+        if (zetOpenJaren(r.openJaren || [])) APP.herlaadZichtbaarheid();
+        else APP.renderAlles();
 
         var aantal = Object.keys(nieuw).length;
         var erbij = tel(nieuw) - vorigAantal;
@@ -1452,8 +1468,10 @@
         try {
           localStorage.removeItem(feedbackKey());
           localStorage.removeItem(feedbackKey() + "_aanbevolen");
+          localStorage.removeItem(feedbackKey() + "_openJaren");
         } catch (e) { /* geblokkeerd */ }
         window.AANBEVOLEN = [];
+        window.OPEN_JAREN = [];
         aanmelding = null;
         teBewaren = false;
         try { localStorage.removeItem(AANMELD_KEY); } catch (e) { /* geblokkeerd */ }

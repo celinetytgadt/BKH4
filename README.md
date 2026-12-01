@@ -1,13 +1,13 @@
 # Boekhoudapp 4e jaar — MetWear (De MET)
 
 Statische webapp (HTML/CSS/JS, geen build-stap, geen installatie) waarmee
-leerlingen van het 4e jaar de case **MetWear bv** boeken, over zes boekjaren.
+leerlingen van het 4e jaar de case **MetWear bv** boeken, over zeven boekjaren.
 Zelfde opbouw als de app van kern 8 (`boekhouding_DeMet`): redeneerschema,
 permanent zichtbare T-rekeningen, controles per categorie, klanten &
 leveranciers, resultaatverwerking, eindbalans, indienen en feedback via
 Google Sheets.
 
-## De zes boekjaren
+## De zeven boekjaren
 
 | Jaar | Wat | In de app |
 |---|---|---|
@@ -17,6 +17,7 @@ Google Sheets.
 | 20X4 | extra oefenmateriaal | niet indienen; zelfcontrole mogelijk |
 | 20X5 | remediëring | niet indienen; zelfcontrole mogelijk; aanbevolen delen per leerling (★) |
 | 20X6 | consolidatie 2 | als geheel in te dienen |
+| 20X7 | extra jaar | per leerling open te zetten in Beheer (of voor iedereen); enkel aankopen, verkopen en financiële verrichtingen, met gemengde boekingen op één document; niet indienen; zelfcontrole mogelijk |
 
 Elk jaar begint met de beginbalans (BB), al geboekt en op slot; ze staat
 niet in het menu en standaard niet in de T-rekeningen. In 20X2, 20X4 en 20X5
@@ -36,13 +37,17 @@ elk met eigen controles. De leerling kiest het boekjaar bovenaan het menu.
 - **Klanten en leveranciers enkel uit een lijst** (geen vrije invoer). De
   leerling boekt de lijn 400000/440000 zelf; de naam van de klant of
   leverancier vult de app al in uit het document.
-- **Zelfcontrole** in 20X4 en 20X5 (aan te zetten in Beheer): de eerste keer
+- **Zelfcontrole** in 20X4, 20X5 en 20X7 (aan te zetten in Beheer): de eerste keer
   enkel "klopt nog niet", vanaf de tweede keer welke lijnen nog fout zijn.
   Elke poging komt in het tabblad *Zelfcontrole* van de Sheet; Beheer toont
   een overzicht (welke documenten en rekeningen gingen vaak fout). De
   sleutel van 20X4/20X5 staat daarvoor in de app
   (`js/data-sleutel-oefen.js`); die van de taak en de consolidaties blijft
   enkel op de server.
+- **Extra jaar per leerling** (20X7): in Beheer vink je per leerling aan wie
+  het extra jaar ziet (of je zet het voor iedereen open). De server geeft
+  elke leerling enkel de eigen jaren mee; de lijst met namen blijft in de
+  Sheet (instelling *openPerLeerling*).
 - **Aanbevolen in de remediëring**: automatisch voor de hoofdstukken waar
   een document van 20X2 of 20X3 nog niet *In orde* was, en per leerling aan
   te vinken in Beheer. Een leerling ziet enkel de eigen aanbevelingen.
@@ -83,7 +88,7 @@ css/style.css              opmaak (huisstijl De MET)
 js/mar.js                  MAR 2e graad
 js/data-mar-indeling.js    klassen en rubrieken (filters)
 js/data-jaren.js           de zes boekjaren: documenten, beginbalans, relaties             (*)
-js/data-sleutel-oefen.js   de sleutel van 20X4 en 20X5 (zelfcontrole)                     (*)
+js/data-sleutel-oefen.js   de sleutel van 20X4, 20X5, 20X7 (zelfcontrole)                   (*)
 js/data-opdrachten.js      wat per soort jaar anders werkt, resultaatverwerking
 js/data-controles.js       de controlevragen per categorie
 js/data-balans.js          vakken van balans en resultatenrekening

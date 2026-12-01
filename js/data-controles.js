@@ -352,5 +352,19 @@ function maakControles(J) {
     filterTip: "Filter in het T-paneel op 173000 en daarna op 423000.",
   });
 
+  /* Een jaar zonder dagontvangsten, btw, leningen of interne overboekingen
+     (zoals het extra jaar 20X7) krijgt die vragen niet: een controle over
+     iets wat er niet is, zet de leerling enkel op het verkeerde been. */
+  if (!conso) {
+    var nietVan = {};
+    if (!info.dagontvangsten.length) nietVan["fin-dagontvangsten"] = true;
+    if (!info.btw.length) { nietVan["fin-btw-betaald"] = true; nietVan["btw-leeg"] = true; nietVan["btw-451900"] = true; }
+    if (!info.leningOpname.length && !info.afbetalingen.length) nietVan["fin-lening"] = true;
+    if (!info.interne.length) nietVan["fin-580000"] = true;
+    if (!info.laatsteKas) nietVan["fin-kas"] = true;
+    if (!info.laatsteBank) nietVan["fin-bank"] = true;
+    lijst = lijst.filter(function (c) { return !nietVan[c.id.slice(jaar.length + 1)]; });
+  }
+
   return { lijst: lijst, perCategorie: perCat };
 }

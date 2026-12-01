@@ -7,6 +7,7 @@
  *   • welke boekjaren en categorieën de leerlingen zien, en waar de
  *     zelfcontrole aan staat (extra oefenmateriaal en remediëring)
  *   • per leerling wat aanbevolen is in de remediëring
+ *   • per leerling of het extra jaar (20X7) open staat
  *   • de link naar de taak in Classroom, per categorie of per jaar
  *   • de welkomsttekst, een mededeling, en de links naar de cursus en de
  *     handleiding
@@ -57,7 +58,7 @@
   var model = leegModel();
 
   function leegModel() {
-    return { instellingen: {}, taken: [], klas: [], zicht: {}, aanbevolen: {}, auto: {}, zc: [] };
+    return { instellingen: {}, taken: [], klas: [], zicht: {}, aanbevolen: {}, auto: {}, zc: [], perLeerling: {} };
   }
 
   function api() { return window.KOPPELING_API || null; }
@@ -273,20 +274,26 @@
       var J = JAREN[jaar];
       var soort = JAAR_SOORTEN[J.soort] || {};
       var z = zichtVoor(jaar);
+      // Een jaar dat per leerling openstaat: de vinkjes rechts gelden ook als
+      // het jaar enkel voor enkele leerlingen open staat.
+      var uit = !z.open && !soort.perLeerling;
       var html = "<tr><th>" + esc(jaar + " · " + J.titel) + "</th>" +
-        "<td>" + vinkje("zicht-jaar", jaar, "", z.open, false, "zichtbaar") + "</td><td>";
-      if (soort.perCategorie) {
+        "<td>" + vinkje("zicht-jaar", jaar, "", z.open, false, soort.perLeerling ? "voor iedereen" : "zichtbaar") + "</td><td>";
+      if (soort.perLeerling) {
+        html += '<span class="beheer-nog">aankopen, verkopen en financiële verrichtingen: het hele jaar in één keer. ' +
+          "Of je zet het open voor enkele leerlingen (zie verder).</span>";
+      } else if (soort.perCategorie) {
         html += ZICHTBAAR_CATEGORIEEN.filter(function (c) { return J.categorieVolgorde.indexOf(c) !== -1; })
           .map(function (c) { return vinkje("zicht-cat", jaar, c, !!z.cats[c], !z.open, c); }).join("");
       } else {
         html += '<span class="beheer-nog">alle documenten door elkaar: het hele jaar in één keer</span>';
       }
       html += "</td><td>";
-      if (soort.zelfcontrole) html += vinkje("zicht-zc", jaar, "", !!z.zelfcontrole, !z.open, "zelfcontrole aan");
+      if (soort.zelfcontrole) html += vinkje("zicht-zc", jaar, "", !!z.zelfcontrole, uit, "zelfcontrole aan");
       else html += '<span class="beheer-nog">' + (soort.vooraf ? "staat al geboekt" : "via jou") + "</span>";
       html += "</td><td>";
       EXTRA_PAGINAS.forEach(function (x) {
-        html += vinkje("zicht-extra", jaar, x[0], !!z[x[0]], !z.open, x[1]);
+        html += vinkje("zicht-extra", jaar, x[0], !!z[x[0]], uit, x[1]);
       });
       return html + "</td></tr>";
     }).join("");
@@ -298,8 +305,8 @@
       '<table class="beheer-tabel beheer-zicht"><thead><tr><th>boekjaar</th><th></th><th>categorieën</th><th>controle</th><th>extra</th></tr></thead>' +
       "<tbody>" + rijen + "</tbody></table>" +
       '<p class="keuze-nota">Met <em>zelfcontrole aan</em> controleert de app elke boeking tegen de oplossing zodra de leerling op Bewaren klikt. ' +
-      "De eerste keer zegt de app enkel of het klopt; vanaf de tweede keer welke lijnen nog fout zijn. Dat kan enkel in het extra oefenmateriaal " +
-      "en de remediëring: van de taak en de consolidaties staat de oplossing niet in de app.</p>" +
+      "De eerste keer zegt de app enkel of het klopt; vanaf de tweede keer welke lijnen nog fout zijn. Dat kan enkel in het extra oefenmateriaal, " +
+      "de remediëring en het extra jaar: van de taak en de consolidaties staat de oplossing niet in de app.</p>" +
       '<p class="keuze-nota">De T-rekeningen tonen standaard enkel wat de leerling zelf boekt, zonder de beginbalans. Vink ' +
       "<em>beginbalans in T-rekeningen</em> aan als ze de beginbalans er wel bij moeten zien (bv. voor de saldi van bank en kas).</p>" +
       "</div>";
@@ -338,6 +345,37 @@
       (rijen
         ? '<table class="beheer-tabel beheer-aanbevolen"><thead><tr><th>leerling</th>' +
           cats.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + rijen + "</tbody></table>"
+        : "<p>Nog geen leerlingen.</p>") +
+      "</div>";
+  }
+
+  /* ---------- Per leerling openzetten (extra jaar) ---------- */
+
+  function perLeerlingJaren() {
+    return Object.keys(JAREN).filter(function (j) { return (JAAR_SOORTEN[JAREN[j].soort] || {}).perLeerling; });
+  }
+
+  function htmlPerLeerling() {
+    var jaren = perLeerlingJaren();
+    if (!jaren.length) return "";
+    var leerlingen = model.klas.filter(function (l) { return !l.weg && String(l.naam || "").trim(); });
+    var rijen = leerlingen.map(function (l) {
+      var sl = sleutelNaam(l.naam);
+      return "<tr><th>" + esc(l.naam) + "</th>" + jaren.map(function (jaar) {
+        var aan = (model.perLeerling[jaar] || []).indexOf(sl) !== -1;
+        return '<td class="beheer-midden"><input type="checkbox" data-role="per-leerling" data-naam="' + esc(sl) + '" data-jaar="' + esc(jaar) + '"' +
+          (aan ? " checked" : "") + ' title="' + esc(jaar) + " openzetten voor " + esc(l.naam) + '"></td>';
+      }).join("") + "</tr>";
+    }).join("");
+    var titels = jaren.map(function (j) { return j + " · " + JAREN[j].titel; });
+
+    return '<div class="paneel">' +
+      "<h2>" + esc(titels.join(", ")) + ": voor welke leerlingen?</h2>" +
+      "<p>Vink aan welke leerlingen dit jaar zien. Het staat dan in hun keuzelijst van de boekjaren; de andere leerlingen zien het niet. " +
+      "Staat het hierboven op <em>voor iedereen</em>, dan zien alle leerlingen van deze vestiging het.</p>" +
+      (rijen
+        ? '<table class="beheer-tabel beheer-aanbevolen"><thead><tr><th>leerling</th>' +
+          jaren.map(function (j) { return "<th>" + esc(j) + "</th>"; }).join("") + "</tr></thead><tbody>" + rijen + "</tbody></table>"
         : "<p>Nog geen leerlingen.</p>") +
       "</div>";
   }
@@ -440,7 +478,7 @@
       '<div class="paneel">' + htmlSchoolKeuze() +
       '<p class="keuze-nota">Een andere school kiezen zet dit tabblad op slot; je geeft dan de expertcode van die vestiging in. ' +
       "Wat niet bewaard is, gaat verloren.</p></div>" +
-      htmlZichtbaarheid() + htmlKlas() + htmlAanbevolen() + htmlTaken() + htmlTeksten() + htmlZelfcontrole() +
+      htmlZichtbaarheid() + htmlKlas() + htmlPerLeerling() + htmlAanbevolen() + htmlTaken() + htmlTeksten() + htmlZelfcontrole() +
       '<div class="paneel beheer-voet">' +
       '<button type="button" class="btn-primair" data-role="bewaren"' + (bezig ? " disabled" : "") + ">" +
       (bezig ? "Bezig met bewaren…" : "Bewaren") + "</button> " +
@@ -504,9 +542,11 @@
     model.zicht = leesJson(model.instellingen.zichtbaarheid);
     model.aanbevolen = leesJson(r.aanbevolen || model.instellingen.aanbevolen);
     model.auto = leesJson(r.aanbevolenAuto);
+    model.perLeerling = leesJson(r.openPerLeerling || model.instellingen.openPerLeerling);
     model.zc = Array.isArray(r.zelfcontrole) ? r.zelfcontrole : [];
     // Die twee gaan als tekst (JSON) naar de Sheet; hier werken we met het object.
     delete model.instellingen.aanbevolen;
+    delete model.instellingen.openPerLeerling;
     model.taken = (r.taken || []).map(function (t) {
       return { categorie: t.categorie, link: t.link || "", opmerking: t.opmerking || "" };
     });
@@ -537,6 +577,7 @@
     Object.keys(model.instellingen).forEach(function (k) { instellingen[k] = model.instellingen[k]; });
     instellingen.zichtbaarheid = JSON.stringify(model.zicht);
     instellingen.aanbevolen = JSON.stringify(model.aanbevolen);
+    instellingen.openPerLeerling = JSON.stringify(model.perLeerling);
 
     a.stuurVoor(voorVestiging, {
       actie: "beheerBewaren",
@@ -677,6 +718,13 @@
         if (rol === "zicht-cat") { zichtVoor(t.dataset.jaar).cats[t.dataset.cat] = t.checked; return; }
         if (rol === "zicht-zc") { zichtVoor(t.dataset.jaar).zelfcontrole = t.checked; return; }
         if (rol === "zicht-extra") { zichtVoor(t.dataset.jaar)[t.dataset.cat] = t.checked; return; }
+        if (rol === "per-leerling") {
+          var open = (model.perLeerling[t.dataset.jaar] || []).filter(function (n) { return n !== t.dataset.naam; });
+          if (t.checked) open.push(t.dataset.naam);
+          if (open.length) model.perLeerling[t.dataset.jaar] = open;
+          else delete model.perLeerling[t.dataset.jaar];
+          return;
+        }
         if (rol === "aanbevolen") {
           var lijst = model.aanbevolen[t.dataset.naam] || [];
           lijst = lijst.filter(function (c) { return c !== t.dataset.cat; });

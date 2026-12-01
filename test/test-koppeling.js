@@ -336,8 +336,10 @@ async function kiesJaar(win, jaar) {
   let r = await post({ actie: "beheerBewaren", vestiging: "LEU", expertcode: "1111",
     klas: [{ naam: "Lotte V." }, { naam: "Youssef B." }],
     taken: [{ categorie: "20X2 · " + AK1, link: "https://classroom.google.com/c/LEU/a/1/details" }],
-    instellingen: { zichtbaarheid: JSON.stringify(ZICHT_LEU), aanbevolen: JSON.stringify({ lottev: [VK1], youssefb: ["Eindejaar"] }) } });
+    instellingen: { zichtbaarheid: JSON.stringify(ZICHT_LEU), aanbevolen: JSON.stringify({ lottev: [VK1], youssefb: ["Eindejaar"] }),
+      openPerLeerling: JSON.stringify({ "20X7": ["lottev"] }) } });
   check("bewaren voor Leuven lukt", r.ok === true, r);
+  check("extra jaar per leerling bewaard", JSON.parse(sheets["Instellingen LEU"].rijen.find((x) => x[0] === "openPerLeerling")[1])["20X7"][0] === "lottev");
   check("antwoord van beheer geeft geen aanbevelingen mee in de instellingen", !("aanbevolen" in r.instellingen), r.instellingen);
   r = await post({ actie: "beheerBewaren", vestiging: "TW", expertcode: "1111", klas: [] });
   check("code van Leuven geeft geen toegang tot Tielt-Winge", !r.ok, r);
@@ -377,6 +379,7 @@ async function kiesJaar(win, jaar) {
   check("zichtbaarheid publiek, per vestiging", JSON.parse(iLeu.instellingen.zichtbaarheid)["20X4"].zelfcontrole === true &&
     JSON.stringify(JSON.parse(iTw.instellingen.zichtbaarheid)) === "{}", [iLeu.instellingen.zichtbaarheid, iTw.instellingen.zichtbaarheid]);
   check("aanbevelingen (met namen) nooit publiek", !JSON.stringify(iLeu).includes("lottev") && !("aanbevolen" in iLeu.instellingen), iLeu);
+  check("extra jaar per leerling (met namen) nooit publiek", !("openPerLeerling" in iLeu.instellingen), iLeu.instellingen);
   const zonder = await get({ actie: "instellingen" });
   check("verzoek zonder vestiging geweigerd", !zonder.ok && /vestiging/.test(zonder.fout), zonder);
 
@@ -595,6 +598,11 @@ async function kiesJaar(win, jaar) {
   check("aanbevolen: eigen keuze van de expert + automatisch uit de taak",
     JSON.stringify((fbLeu.aanbevolen || []).slice().sort()) === JSON.stringify([AK1, VK1]), fbLeu.aanbevolen);
   check("aanbevolen bevat geen namen of gegevens van anderen", !/youssef|Eindejaar/i.test(JSON.stringify(fbLeu.aanbevolen)), fbLeu.aanbevolen);
+  check("extra jaar 20X7 open voor Lotte", JSON.stringify(fbLeu.openJaren) === JSON.stringify(["20X7"]), fbLeu.openJaren);
+  const codeYoussef = String(klasLeu.find((x) => x[0] === "Youssef B.")[1]);
+  const fbYoussef = await get({ actie: "feedback", vestiging: "LEU", naam: "Youssef B.", code: codeYoussef });
+  check("extra jaar niet open voor Youssef", fbYoussef.ok && fbYoussef.openJaren.length === 0, fbYoussef.openJaren);
+  check("extra jaar dicht in Tielt-Winge", fbTw.ok && fbTw.openJaren.length === 0, fbTw.openJaren);
 
   doc.getElementById("btn-feedback").click();
   await wacht(120);
@@ -609,6 +617,18 @@ async function kiesJaar(win, jaar) {
   const navTekst = doc.getElementById("nav-links") ? doc.getElementById("nav-links").textContent : doc.getElementById("sidebar").textContent;
   check("remediëring: ★ bij Aankopen en Verkopen", (navTekst.match(/aanbevolen/g) || []).length === 2, navTekst.slice(0, 400));
   check("remediëring: geen zelfcontrole (niet aangezet)", w.APP.jaarSoort().zelfcontrole === true && !doc.querySelector('[data-role="zelfcontrole"]'));
+  const jaarOptiesX7 = [...doc.querySelector('[data-role="kies-jaar"]').options].map((o) => o.value);
+  check("extra jaar 20X7 in de keuzelijst van Lotte", jaarOptiesX7.indexOf("20X7") !== -1, jaarOptiesX7);
+  await kiesJaar(w, "20X7");
+  check("extra jaar: aankopen, verkopen en financiële verrichtingen, alles in één keer",
+    JSON.stringify(w.eval("CATEGORIE_VOLGORDE")) === JSON.stringify(["Aankopen", "Verkopen", "Financiële verrichtingen"]), w.eval("CATEGORIE_VOLGORDE"));
+  check("extra jaar: 5 AK, 5 VK, 5 bankuittreksels en 1 kasblad",
+    ["AK", "VK", "FIN", "KAS"].map((p) => w.eval("OPDRACHTEN").filter((o) => o.ref.indexOf(p) === 0).length).join() === "5,5,5,1");
+  const ctrl = w.eval("HANDMATIGE_CONTROLES").map((c) => c.id);
+  check("extra jaar: geen controles over btw, leningen of dagontvangsten",
+    !ctrl.some((id) => /fin-btw-betaald|fin-lening|fin-dagontvangsten|btw-/.test(id)) && ctrl.some((id) => /fin-580000/.test(id)) &&
+    ctrl.some((id) => /taak-AK-604020/.test(id)), ctrl);
+  check("extra jaar: niet indienen", w.APP.jaarSoort().indienen === false);
   await kiesJaar(w, "20X2");
 
   console.log("\n10. Resultaatverwerking zonder belasting");
@@ -769,6 +789,14 @@ async function kiesJaar(win, jaar) {
   bbVink.checked = true;
   bbVink.dispatchEvent(new w.Event("change", { bubbles: true }));
   check("zichtbaarheid: geen categorieën bij een consolidatie", !pagina().querySelector('[data-role="zicht-cat"][data-jaar="20X3"]'));
+  check("extra jaar: vinkje per leerling, Lotte aan en Youssef uit",
+    pagina().querySelector('[data-role="per-leerling"][data-naam="lottev"][data-jaar="20X7"]').checked === true &&
+    pagina().querySelector('[data-role="per-leerling"][data-naam="youssefb"][data-jaar="20X7"]').checked === false);
+  check("extra jaar: zelfcontrole aan te zetten zonder het voor iedereen open te zetten",
+    pagina().querySelector('[data-role="zicht-zc"][data-jaar="20X7"]').disabled === false);
+  const yVink = pagina().querySelector('[data-role="per-leerling"][data-naam="youssefb"][data-jaar="20X7"]');
+  yVink.checked = true;
+  yVink.dispatchEvent(new w.Event("change", { bubbles: true }));
   check("aanbevolen: eigen vinkje en automatisch", pagina().querySelector('[data-role="aanbevolen"][data-naam="lottev"][data-cat="' + VK1 + '"]').checked === true &&
     /auto/.test(pagina().querySelector('[data-role="aanbevolen"][data-naam="lottev"][data-cat="' + AK1 + '"]').parentNode.textContent));
   check("overzicht zelfcontrole: 20X4 AK01 met Lotte", /20X4/.test(pagina().textContent) && /AK01/.test(pagina().querySelector(".beheer-zc").textContent) &&
@@ -787,6 +815,7 @@ async function kiesJaar(win, jaar) {
   const instL = (k) => sheets["Instellingen LEU"].rijen.find((x) => x[0] === k)[1];
   check("zichtbaarheid bewaard in de Sheet", JSON.parse(instL("zichtbaarheid"))["20X2"].cats["Btw-verrekening"] === true, instL("zichtbaarheid"));
   check("aanbevolen bewaard in de Sheet", !JSON.parse(instL("aanbevolen")).lottev && JSON.parse(instL("aanbevolen")).youssefb.length === 1, instL("aanbevolen"));
+  check("extra jaar per leerling bewaard in de Sheet", JSON.stringify(JSON.parse(instL("openPerLeerling"))["20X7"].slice().sort()) === JSON.stringify(["lottev", "youssefb"]), instL("openPerLeerling"));
   await kiesJaar(w, "20X2");
   check("de app volgt meteen: btw-verrekening nu zichtbaar", w.eval("CATEGORIE_VOLGORDE").indexOf("Btw-verrekening") !== -1, w.eval("CATEGORIE_VOLGORDE"));
   w.APP.renderAlles();
