@@ -40,7 +40,7 @@ JAREN = OrderedDict([
     ("20X4", {"fase": "Extra oefenmateriaal", "map": "20X4_extra_oefenmateriaal", "soort": "extra", "titel": "Extra oefenmateriaal"}),
     ("20X5", {"fase": "Remediëring", "map": "20X5_remediering", "soort": "remediering", "titel": "Remediëring"}),
     ("20X6", {"fase": "Conso2", "map": "20X6_conso2", "soort": "conso", "titel": "Consolidatie 2"}),
-    # Extra jaar: aankopen, verkopen, betalingen en eindejaar, met gemengde boekingen
+    # Extra jaar: aankopen, verkopen, één btw-verrekening, betalingen en eindejaar, met gemengde boekingen
     # op één document. De vakexpert zet het per leerling open (tabblad Beheer).
     ("20X7", {"fase": "Extra jaar", "map": "20X7_extra_jaar", "soort": "extrajaar", "titel": "Extra jaar"}),
 ])

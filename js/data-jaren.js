@@ -7979,6 +7979,7 @@ var JAREN = {
   "categorieVolgorde": [
    "Aankopen",
    "Verkopen",
+   "Btw-verrekening",
    "Financiële verrichtingen",
    "Eindejaar"
   ],
@@ -8062,6 +8063,13 @@ var JAREN = {
     "relatie": "Restaurant Da Rossi bv"
    },
    {
+    "ref": "BTW01",
+    "categorie": "Btw-verrekening",
+    "titel": "Btw-verrekening BTW01",
+    "doc": "20X7/BTW01",
+    "relatie": "FOD Financiën"
+   },
+   {
     "ref": "FIN01",
     "categorie": "Financiële verrichtingen",
     "titel": "Bankuittreksel FIN01",
@@ -8120,6 +8128,14 @@ var JAREN = {
     "categorie": "Financiële verrichtingen",
     "titel": "Bankuittreksel FIN07",
     "doc": "20X7/FIN07",
+    "betaalstuk": true,
+    "relatie": "FOD Financiën - btw"
+   },
+   {
+    "ref": "FIN08",
+    "categorie": "Financiële verrichtingen",
+    "titel": "Bankuittreksel FIN08",
+    "doc": "20X7/FIN08",
     "betaalstuk": true,
     "hulpdocs": [
      {
@@ -8614,7 +8630,14 @@ var JAREN = {
    "diensten": [
     "AK04"
    ],
-   "btw": [],
+   "btw": [
+    {
+     "doc": "BTW01",
+     "betaling": [
+      "FIN07"
+     ]
+    }
+   ],
    "interne": [
     "FIN06",
     "KAS01"
@@ -8622,9 +8645,9 @@ var JAREN = {
    "leningOpname": [],
    "afbetalingen": [
     "FIN04",
-    "FIN07"
+    "FIN08"
    ],
-   "laatsteBank": "FIN07",
+   "laatsteBank": "FIN08",
    "laatsteKas": "KAS01",
    "eindejaar": {
     "afschrijvingen": "EJ01",

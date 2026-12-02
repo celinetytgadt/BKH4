@@ -280,7 +280,7 @@
       var html = "<tr><th>" + esc(jaar + " · " + J.titel) + "</th>" +
         "<td>" + vinkje("zicht-jaar", jaar, "", z.open, false, soort.perLeerling ? "voor iedereen" : "zichtbaar") + "</td><td>";
       if (soort.perLeerling) {
-        html += '<span class="beheer-nog">aankopen, verkopen, financiële verrichtingen en eindejaar: het hele jaar in één keer. ' +
+        html += '<span class="beheer-nog">aankopen, verkopen, btw, financiële verrichtingen en eindejaar: het hele jaar in één keer. ' +
           "Of je zet het open voor enkele leerlingen (zie verder).</span>";
       } else if (soort.perCategorie) {
         html += ZICHTBAAR_CATEGORIEEN.filter(function (c) { return J.categorieVolgorde.indexOf(c) !== -1; })

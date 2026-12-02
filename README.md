@@ -17,7 +17,7 @@ Google Sheets.
 | 20X4 | extra oefenmateriaal | niet indienen; zelfcontrole mogelijk |
 | 20X5 | remediëring | niet indienen; zelfcontrole mogelijk; aanbevolen delen per leerling (★) |
 | 20X6 | consolidatie 2 | als geheel in te dienen |
-| 20X7 | extra jaar | per leerling open te zetten in Beheer (of voor iedereen); aankopen, verkopen, financiële verrichtingen en eindejaar (geen btw-verrekening), met gemengde boekingen op één document; niet indienen; zelfcontrole mogelijk |
+| 20X7 | extra jaar | per leerling open te zetten in Beheer (of voor iedereen); aankopen, verkopen, één btw-verrekening, financiële verrichtingen en eindejaar, met gemengde boekingen op één document; niet indienen; zelfcontrole mogelijk |
 
 Elk jaar begint met de beginbalans (BB), al geboekt en op slot; ze staat
 niet in het menu en standaard niet in de T-rekeningen. In 20X2, 20X4 en 20X5

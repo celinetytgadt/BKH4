@@ -1301,7 +1301,7 @@
       conso: "Dit is een consolidatie: alle soorten documenten door elkaar, in de volgorde van de datum. Bepaal bij elk document eerst wat het is. Dien in als je klaar bent.",
       extra: "Extra oefenmateriaal: oefen zoveel je wil. Je dient dit niet in.",
       remediering: "Remediëring: oefen de delen die nog moeilijk gaan. Je dient dit niet in.",
-      extrajaar: "Extra jaar: aankopen, verkopen, betalingen en het eindejaar. Op één document kunnen meerdere soorten boekingen samen staan, bv. een handelskorting én transportkosten. Werk het menu van boven naar onder af: eerst de aankopen, dan de verkopen, dan de financiële verrichtingen en tot slot het eindejaar. Je dient dit niet in.",
+      extrajaar: "Extra jaar: aankopen, verkopen, de btw-verrekening, betalingen en het eindejaar. Op één document kunnen meerdere soorten boekingen samen staan, bv. een handelskorting én transportkosten. Werk het menu van boven naar onder af: eerst de aankopen, dan de verkopen, de btw-verrekening, de financiële verrichtingen en tot slot het eindejaar. Je dient dit niet in.",
     }[J.soort] || "";
     if (zelfcontroleAan()) {
       tekst += " Bij het bewaren controleert de app meteen of je boeking klopt.";
