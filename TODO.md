@@ -27,7 +27,8 @@ Eén lijn per punt volstaat. Wat klaar is, mag weg (of vink het af met `[x]`).
 - [ ] In de casemap de bestanden uit *nieuw met 20X7* over de oude zetten
   (`invoer_MetWear_4e_jaar.xlsx` en `script/motor.py`, `teken.py`,
   `genereer.py`; versie van 2 december 10 u: één afschrijving, geen lening). Anders valt 20X7 weg bij de volgende `genereer.py`.
-- [ ] In **Beheer** per leerling 20X7 aanvinken (of *voor iedereen*), en
+- [ ] Nieuwe **Code.gs** plakken en een nieuwe versie implementeren (openzetten per deel).
+- [ ] In **Beheer** per leerling de delen van 20X7 aanvinken (of *voor iedereen*), en
   eventueel *zelfcontrole aan*.
 
 ## De case verbeteren

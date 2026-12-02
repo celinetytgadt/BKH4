@@ -44,10 +44,13 @@ elk met eigen controles. De leerling kiest het boekjaar bovenaan het menu.
   sleutel van 20X4/20X5 staat daarvoor in de app
   (`js/data-sleutel-oefen.js`); die van de taak en de consolidaties blijft
   enkel op de server.
-- **Extra jaar per leerling** (20X7): in Beheer vink je per leerling aan wie
-  het extra jaar ziet (of je zet het voor iedereen open). De server geeft
-  elke leerling enkel de eigen jaren mee; de lijst met namen blijft in de
-  Sheet (instelling *openPerLeerling*).
+- **Extra jaar per leerling** (20X7): in Beheer vink je per leerling aan
+  welke delen open staan (aankopen, verkopen, btw-verrekening, financiële
+  verrichtingen, eindejaar, of *alles*), of je zet het voor iedereen open.
+  De server geeft elke leerling enkel de eigen jaren en delen mee
+  (`openJaren`, `openCats`); de lijst met namen blijft in de Sheet
+  (instelling *openPerLeerling*, per jaar `{ naam: [delen] }`; de oude vorm,
+  een lijst namen, betekent alles open).
 - **Aanbevolen in de remediëring**: automatisch voor de hoofdstukken waar
   een document van 20X2 of 20X3 nog niet *In orde* was, en per leerling aan
   te vinken in Beheer. Een leerling ziet enkel de eigen aanbevelingen.

@@ -225,7 +225,7 @@ var INSTELLINGEN_UITLEG = [
   ["aanbevolen", "{}",
     "Wat je per leerling aanbeveelt in de remediëring. Pas dit aan in het tabblad Beheer van de app (JSON). Leerlingen zien enkel hun eigen aanbevelingen."],
   ["openPerLeerling", "{}",
-    "Voor welke leerlingen het extra jaar (20X7) openstaat. Pas dit aan in het tabblad Beheer van de app (JSON). Elke leerling hoort enkel of het voor hem of haar openstaat."],
+    "Voor welke leerlingen het extra jaar (20X7) openstaat, en welke delen (aankopen, verkopen, …). Pas dit aan in het tabblad Beheer van de app (JSON). Elke leerling hoort enkel wat voor hem of haar openstaat."],
 ];
 
 // De jaren waarvan de feedback meetelt voor de automatische aanbevelingen
@@ -298,7 +298,8 @@ function doGet(e) {
       if (!check2.ok) return antwoord(check2);
       return antwoord({ ok: true, feedback: haalFeedbackOp(vest, check2.leerling),
         aanbevolen: aanbevolenVoor_(check2.leerling),
-        openJaren: openJarenVoor_(check2.leerling) });
+        openJaren: openJarenVoor_(check2.leerling),
+        openCats: openCatsVoor_(check2.leerling) });
     }
 
     return antwoord({ ok: false, fout: "onbekende actie" });
@@ -1413,12 +1414,29 @@ function aanbevolenVoor_(leerling) {
 
 // De boekjaren die de expert enkel voor deze leerling openzette (het extra
 // jaar). Enkel de eigen naam: de lijst met namen verlaat de Sheet niet.
+// Per jaar staat er ofwel een lijst namen (oude vorm: alles open), ofwel
+// per naam de delen die open staan: { "lottev": ["Aankopen", "Verkopen"] }.
 function openJarenVoor_(leerling) {
   var sl = normaliseerNaam_(leerling);
   var per = jsonInstelling_("openPerLeerling");
   return Object.keys(per).filter(function (jaar) {
-    return Array.isArray(per[jaar]) && per[jaar].indexOf(sl) !== -1;
+    var x = per[jaar];
+    if (Array.isArray(x)) return x.indexOf(sl) !== -1;
+    return !!(x && Array.isArray(x[sl]) && x[sl].length);
   });
+}
+
+// Welke delen van die jaren open staan voor deze leerling. Een jaar in de
+// oude vorm (lijst namen) staat volledig open: dan komt het hier niet in voor.
+function openCatsVoor_(leerling) {
+  var sl = normaliseerNaam_(leerling);
+  var per = jsonInstelling_("openPerLeerling");
+  var uit = {};
+  Object.keys(per).forEach(function (jaar) {
+    var x = per[jaar];
+    if (x && !Array.isArray(x) && Array.isArray(x[sl]) && x[sl].length) uit[jaar] = x[sl];
+  });
+  return uit;
 }
 
 /**

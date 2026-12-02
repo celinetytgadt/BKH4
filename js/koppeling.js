@@ -1255,11 +1255,17 @@
      extra jaar). Ook dat komt mee met de feedback en wordt onthouden, zodat
      het menu er bij het openen meteen staat. Verandert er iets, dan wordt
      de keuzelijst van de boekjaren opnieuw opgebouwd. */
-  function zetOpenJaren(lijst) {
+  function zetOpenJaren(lijst, cats) {
     var nieuw = Array.isArray(lijst) ? lijst : [];
-    var anders = JSON.stringify(nieuw) !== JSON.stringify(window.OPEN_JAREN || []);
+    // Per jaar de delen die open staan (aankopen, verkopen, …). Ontbreekt een
+    // jaar hier, dan staat het voor deze leerling volledig open.
+    var nieuweCats = cats && typeof cats === "object" && !Array.isArray(cats) ? cats : {};
+    var anders = JSON.stringify(nieuw) !== JSON.stringify(window.OPEN_JAREN || []) ||
+      JSON.stringify(nieuweCats) !== JSON.stringify(window.OPEN_CATS || {});
     window.OPEN_JAREN = nieuw;
+    window.OPEN_CATS = nieuweCats;
     schrijf(feedbackKey() + "_openJaren", JSON.stringify(nieuw));
+    schrijf(feedbackKey() + "_openCats", JSON.stringify(nieuweCats));
     return anders;
   }
 
@@ -1269,6 +1275,8 @@
     catch (e) { window.AANBEVOLEN = []; }
     try { window.OPEN_JAREN = JSON.parse(lees(feedbackKey() + "_openJaren") || "[]") || []; }
     catch (e) { window.OPEN_JAREN = []; }
+    try { window.OPEN_CATS = JSON.parse(lees(feedbackKey() + "_openCats") || "{}") || {}; }
+    catch (e) { window.OPEN_CATS = {}; }
     try {
       var ruw = lees(feedbackKey());
       if (!ruw) return;
@@ -1339,7 +1347,7 @@
         feedback = nieuw;
         schrijf(feedbackKey(), JSON.stringify(feedback));
         zetAanbevolen(r.aanbevolen || []);
-        if (zetOpenJaren(r.openJaren || [])) APP.herlaadZichtbaarheid();
+        if (zetOpenJaren(r.openJaren || [], r.openCats)) APP.herlaadZichtbaarheid();
         else APP.renderAlles();
 
         var aantal = Object.keys(nieuw).length;
@@ -1469,9 +1477,11 @@
           localStorage.removeItem(feedbackKey());
           localStorage.removeItem(feedbackKey() + "_aanbevolen");
           localStorage.removeItem(feedbackKey() + "_openJaren");
+          localStorage.removeItem(feedbackKey() + "_openCats");
         } catch (e) { /* geblokkeerd */ }
         window.AANBEVOLEN = [];
         window.OPEN_JAREN = [];
+        window.OPEN_CATS = {};
         aanmelding = null;
         teBewaren = false;
         try { localStorage.removeItem(AANMELD_KEY); } catch (e) { /* geblokkeerd */ }
