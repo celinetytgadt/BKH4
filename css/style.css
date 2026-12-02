@@ -2101,3 +2101,17 @@ details.beheer-zc-jaar > summary { cursor: pointer; font-weight: 600; color: var
   -webkit-text-fill-color: #1f1f1f;
   cursor: default;
 }
+
+/* ---------- Beheer ---------- */
+/* Het tabblad Beheer is voor de leerkracht. De T-rekeningen hebben daar geen
+   zin en namen plaats in, waardoor de tabellen rechts afgesneden werden. */
+#layout.op-beheer #tpanel,
+#layout.op-beheer #tpanel-heropen { display: none !important; }
+#layout.op-beheer #pagina-inhoud { max-width: none; }
+#layout.op-beheer .paneel { overflow-x: auto; }
+/* In de tabel "Wat zien de leerlingen?" mogen de vinkjes over twee regels
+   lopen, zodat de kolom "extra" niet rechts wegvalt. */
+.beheer-zicht .beheer-vink { white-space: normal; }
+/* Veel kolommen (één per taak): smaller, zodat ook Eindejaar in beeld blijft. */
+.beheer-aanbevolen th, .beheer-aanbevolen td { padding: 5px 3px; }
+.beheer-aanbevolen thead th { font-size: 11px; hyphens: auto; }
