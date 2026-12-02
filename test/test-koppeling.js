@@ -622,15 +622,20 @@ async function kiesJaar(win, jaar) {
   await kiesJaar(w, "20X7");
   check("extra jaar: aankopen, verkopen, btw, financiële verrichtingen en eindejaar, alles in één keer",
     JSON.stringify(w.eval("CATEGORIE_VOLGORDE")) === JSON.stringify(["Aankopen", "Verkopen", "Btw-verrekening", "Financiële verrichtingen", "Eindejaar"]), w.eval("CATEGORIE_VOLGORDE"));
-  check("extra jaar: 5 AK, 5 VK, 1 btw-overzicht, 8 bankuittreksels, 1 kasblad en 3 eindejaarsdocumenten",
-    ["AK", "VK", "BTW", "FIN", "KAS", "EJ"].map((p) => w.eval("OPDRACHTEN").filter((o) => o.ref.indexOf(p) === 0).length).join() === "5,5,1,8,1,3");
+  check("extra jaar: 5 AK, 5 VK, 1 btw-overzicht, 6 bankuittreksels, 1 kasblad en 2 eindejaarsdocumenten",
+    ["AK", "VK", "BTW", "FIN", "KAS", "EJ"].map((p) => w.eval("OPDRACHTEN").filter((o) => o.ref.indexOf(p) === 0).length).join() === "5,5,1,6,1,2");
   const ctrl = w.eval("HANDMATIGE_CONTROLES").map((c) => c.id);
-  check("extra jaar: geen controles over dagontvangsten, wel over btw, lening en eindejaar",
-    !ctrl.some((id) => /fin-dagontvangsten/.test(id)) && ctrl.some((id) => /btw-leeg/.test(id)) && ctrl.some((id) => /fin-btw-betaald/.test(id)) &&
-    ctrl.some((id) => /fin-580000|fin-lening/.test(id)) &&
+  check("extra jaar: geen controles over dagontvangsten of de lening, wel over btw en eindejaar",
+    !ctrl.some((id) => /fin-dagontvangsten|fin-lening|ej-lening/.test(id)) && ctrl.some((id) => /btw-leeg/.test(id)) && ctrl.some((id) => /fin-btw-betaald/.test(id)) &&
+    ctrl.some((id) => /fin-580000/.test(id)) &&
     ctrl.some((id) => /ej-afschrijvingen/.test(id)) &&
     ctrl.some((id) => /taak-AK-604020/.test(id)), ctrl);
   check("extra jaar: niet indienen", w.APP.jaarSoort().indienen === false);
+  doc.querySelector('[data-page-type="resultaat"]').click();
+  await wacht(30);
+  check("extra jaar: resultaatverwerking noemt 693000 en 140000",
+    /693000 Over te dragen winst/.test(doc.getElementById("pagina-inhoud").textContent) &&
+    /140000 Overgedragen winst/.test(doc.getElementById("pagina-inhoud").textContent));
   await kiesJaar(w, "20X2");
 
   console.log("\n10. Resultaatverwerking zonder belasting");

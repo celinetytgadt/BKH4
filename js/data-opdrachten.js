@@ -29,13 +29,15 @@ var CATEGORIE_BETALINGEN = [];
 //   controles       false = geen controlepagina's en geen eindcontrole
 //   opnieuwMaken    een juiste zelfcontrole gaat niet op slot: de leerling mag ze opnieuw maken
 //   perLeerling     de vakexpert zet het jaar open per leerling (tabblad Beheer), of voor iedereen
+//   resultaatRekeningen  de rekeningen die de app bij de resultaatverwerking al noemt
 var JAAR_SOORTEN = {
   cursus:      { indienen: false, zelfcontrole: false, vooraf: true,  perCategorie: true,  taakPer: null },
   taak:        { indienen: true,  zelfcontrole: false, vooraf: false, perCategorie: true,  taakPer: "categorie" },
   conso:       { indienen: true,  zelfcontrole: false, vooraf: false, perCategorie: false, taakPer: "jaar" },
   extra:       { indienen: false, zelfcontrole: true,  vooraf: false, perCategorie: true,  taakPer: null, controles: false, opnieuwMaken: true },
   remediering: { indienen: false, zelfcontrole: true,  vooraf: false, perCategorie: true,  taakPer: null, aanbevelen: true },
-  extrajaar:   { indienen: false, zelfcontrole: true,  vooraf: false, perCategorie: false, taakPer: null, perLeerling: true },
+  extrajaar:   { indienen: false, zelfcontrole: true,  vooraf: false, perCategorie: false, taakPer: null, perLeerling: true,
+                 resultaatRekeningen: ["693000", "140000"] },
 };
 
 // De taken (lessen) van aankopen en verkopen in de taak, het extra

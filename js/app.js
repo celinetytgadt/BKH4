@@ -2269,11 +2269,25 @@
       html += '<div class="paneel"><h2>' + escapeAttr(bk.titel) + " " + htmlInfoKnop("redeneerschema", "Hoe vul je dit in?") + "</h2>" +
         htmlFeedbackBlok(bk.ref) +
         (bk.uitleg ? '<p class="paneel-hint">' + escapeAttr(bk.uitleg) + "</p>" : "") +
+        htmlResultaatRekeningen() +
         htmlRedeneerschema(bk.ref) + "</div>";
     });
     if (RES.hulpdoc) html += htmlUitklapbaarDocument("hulp-RESULTAAT", RES.hulpdoc.titel, RES.hulpdoc.doc, true);
 
     return html;
+  }
+
+  /* In het extra jaar noemt de app de rekeningen voor de resultaatverwerking
+     al (JAAR_SOORTEN.extrajaar.resultaatRekeningen): de leerling moet enkel
+     nog de bedragen en debet of credit invullen. */
+  function htmlResultaatRekeningen() {
+    var nrs = jaarSoort().resultaatRekeningen;
+    if (!nrs || !nrs.length) return "";
+    return '<div class="paneel paneel-tip"><p><strong>Deze rekeningen gebruik je om de winst over te dragen:</strong></p><ul>' +
+      nrs.map(function (nr) {
+        var a = MAR.filter(function (x) { return String(x.nr) === String(nr); })[0];
+        return "<li>" + escapeAttr(nr + (a ? " " + a.naam : "")) + "</li>";
+      }).join("") + "</ul></div>";
   }
 
   // Tabblad Eindbalans: de volledige sleepoefening (balans én

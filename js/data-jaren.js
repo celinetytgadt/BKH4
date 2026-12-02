@@ -8099,13 +8099,7 @@ var JAREN = {
     "titel": "Bankuittreksel FIN04",
     "doc": "20X7/FIN04",
     "betaalstuk": true,
-    "hulpdocs": [
-     {
-      "doc": "20X6/DOC_17",
-      "titel": "Aflossingstabel lening KR-20X6-0412"
-     }
-    ],
-    "relatie": "NovaBank - kredieten"
+    "relatie": "Restaurant Da Rossi bv"
    },
    {
     "ref": "FIN05",
@@ -8113,7 +8107,7 @@ var JAREN = {
     "titel": "Bankuittreksel FIN05",
     "doc": "20X7/FIN05",
     "betaalstuk": true,
-    "relatie": "Restaurant Da Rossi bv"
+    "relatie": "Geldautomaat NovaBank Leuven"
    },
    {
     "ref": "FIN06",
@@ -8121,29 +8115,7 @@ var JAREN = {
     "titel": "Bankuittreksel FIN06",
     "doc": "20X7/FIN06",
     "betaalstuk": true,
-    "relatie": "Geldautomaat NovaBank Leuven"
-   },
-   {
-    "ref": "FIN07",
-    "categorie": "Financiële verrichtingen",
-    "titel": "Bankuittreksel FIN07",
-    "doc": "20X7/FIN07",
-    "betaalstuk": true,
     "relatie": "FOD Financiën - btw"
-   },
-   {
-    "ref": "FIN08",
-    "categorie": "Financiële verrichtingen",
-    "titel": "Bankuittreksel FIN08",
-    "doc": "20X7/FIN08",
-    "betaalstuk": true,
-    "hulpdocs": [
-     {
-      "doc": "20X6/DOC_17",
-      "titel": "Aflossingstabel lening KR-20X6-0412"
-     }
-    ],
-    "relatie": "NovaBank - kredieten"
    },
    {
     "ref": "KAS01",
@@ -8165,19 +8137,6 @@ var JAREN = {
     "categorie": "Eindejaar",
     "titel": "Eindejaar EJ02",
     "doc": "20X7/EJ02",
-    "hulpdocs": [
-     {
-      "doc": "20X6/DOC_17",
-      "titel": "Aflossingstabel lening KR-20X6-0412"
-     }
-    ],
-    "relatie": "MetWear bv"
-   },
-   {
-    "ref": "EJ03",
-    "categorie": "Eindejaar",
-    "titel": "Eindejaar EJ03",
-    "doc": "20X7/EJ03",
     "relatie": "MetWear bv"
    }
   ],
@@ -8634,25 +8593,21 @@ var JAREN = {
     {
      "doc": "BTW01",
      "betaling": [
-      "FIN07"
+      "FIN06"
      ]
     }
    ],
    "interne": [
-    "FIN06",
+    "FIN05",
     "KAS01"
    ],
    "leningOpname": [],
-   "afbetalingen": [
-    "FIN04",
-    "FIN08"
-   ],
-   "laatsteBank": "FIN08",
+   "afbetalingen": [],
+   "laatsteBank": "FIN06",
    "laatsteKas": "KAS01",
    "eindejaar": {
     "afschrijvingen": "EJ01",
-    "voorraad": "EJ03",
-    "lening": "EJ02"
+    "voorraad": "EJ02"
    },
    "tRekeningen": {
     "Aankopen": {

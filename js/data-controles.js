@@ -363,6 +363,10 @@ function maakControles(J) {
     if (!info.interne.length) nietVan["fin-580000"] = true;
     if (!info.laatsteKas) nietVan["fin-kas"] = true;
     if (!info.laatsteBank) nietVan["fin-bank"] = true;
+    var ejInfo = info.eindejaar || {};
+    if (!ejInfo.afschrijvingen) nietVan["ej-afschrijvingen"] = true;
+    if (!ejInfo.voorraad) nietVan["ej-voorraad"] = true;
+    if (!ejInfo.lening) nietVan["ej-lening"] = true;
     lijst = lijst.filter(function (c) { return !nietVan[c.id.slice(jaar.length + 1)]; });
   }
 
