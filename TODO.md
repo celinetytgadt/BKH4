@@ -18,6 +18,18 @@ Eén lijn per punt volstaat. Wat klaar is, mag weg (of vink het af met `[x]`).
 - [ ] Per vestiging in **Beheer** openzetten wat de leerlingen mogen zien.
   Tot dan zien ze niets.
 
+## Extra jaar 20X7 (december 2026)
+
+- [ ] **`Code.gs` opnieuw plakken** in de Sheet en een nieuwe versie
+  implementeren (nieuwe instelling *openPerLeerling*; `SleutelCase.gs` is
+  niet gewijzigd). Daarna **Boekhoudapp → Eerste installatie** opnieuw: dat
+  zet de rij *openPerLeerling* in *Instellingen* van elke vestiging.
+- [ ] In de casemap de bestanden uit *nieuw met 20X7* over de oude zetten
+  (`invoer_MetWear_4e_jaar.xlsx` en `script/motor.py`, `teken.py`,
+  `genereer.py`; versie van 2 december, met eindejaar en btw-verrekening). Anders valt 20X7 weg bij de volgende `genereer.py`.
+- [ ] In **Beheer** per leerling 20X7 aanvinken (of *voor iedereen*), en
+  eventueel *zelfcontrole aan*.
+
 ## De case verbeteren
 
 Werkwijze: eerst alle wijzigingen in de case (map *case metwear BKH4*, met

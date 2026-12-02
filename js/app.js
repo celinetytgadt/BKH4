@@ -1,4 +1,4 @@
-// app.js — Boekhoudapp 4e jaar (case MetWear, zes boekjaren)
+// app.js — Boekhoudapp 4e jaar (case MetWear, zeven boekjaren)
 // Alle logica van de app. Inhoud die per jaar wijzigt staat NIET hier, maar
 // in js/data-jaren.js (de case), js/data-opdrachten.js, js/data-controles.js,
 // js/data-balans.js, js/data-info.js, js/data-mar-indeling.js en js/mar.js.
@@ -227,7 +227,11 @@
   function jaarZichtbaar(jaar) {
     if (alleOpen()) return true;
     var z = leesZichtbaarheid()[jaar];
-    return !!(z && z.open);
+    if (z && z.open) return true;
+    // Een jaar dat de vakexpert per leerling openzet (het extra jaar): de
+    // server geeft na het aanmelden de jaren mee die voor deze leerling open
+    // staan (zie koppeling.js).
+    return !!(jaarSoort(jaar).perLeerling && (window.OPEN_JAREN || []).indexOf(jaar) !== -1);
   }
 
   function categorieZichtbaar(jaar, cat) {
@@ -1297,6 +1301,7 @@
       conso: "Dit is een consolidatie: alle soorten documenten door elkaar, in de volgorde van de datum. Bepaal bij elk document eerst wat het is. Dien in als je klaar bent.",
       extra: "Extra oefenmateriaal: oefen zoveel je wil. Je dient dit niet in.",
       remediering: "Remediëring: oefen de delen die nog moeilijk gaan. Je dient dit niet in.",
+      extrajaar: "Extra jaar: aankopen, verkopen, de btw-verrekening, betalingen en het eindejaar. Op één document kunnen meerdere soorten boekingen samen staan, bv. een handelskorting én transportkosten. Werk het menu van boven naar onder af: eerst de aankopen, dan de verkopen, de btw-verrekening, de financiële verrichtingen en tot slot het eindejaar. Je dient dit niet in.",
     }[J.soort] || "";
     if (zelfcontroleAan()) {
       tekst += " Bij het bewaren controleert de app meteen of je boeking klopt.";

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Case MetWear (4e jaar, zes boekjaren) omzetten naar de data van de app.
+Case MetWear (4e jaar, zeven boekjaren) omzetten naar de data van de app.
 
 Gebruik (vanuit de map BKH4):
 
@@ -14,7 +14,7 @@ Leest uit die map:
 Schrijft (en overschrijft!):
   - js/mar.js, js/data-mar-indeling.js
   - js/data-jaren.js            alle boekjaren: menu, documenten, beginbalans, relaties
-  - js/data-sleutel-oefen.js    de sleutel van 20X4 en 20X5 (zelfcontrole in de app)
+  - js/data-sleutel-oefen.js    de sleutel van 20X4, 20X5 en 20X7 (zelfcontrole in de app)
   - apps-script/SleutelCase.gs  de sleutel van taak en consolidaties (enkel op de server)
   - documenten/<jaar>/*.png
 
@@ -40,6 +40,9 @@ JAREN = OrderedDict([
     ("20X4", {"fase": "Extra oefenmateriaal", "map": "20X4_extra_oefenmateriaal", "soort": "extra", "titel": "Extra oefenmateriaal"}),
     ("20X5", {"fase": "Remediëring", "map": "20X5_remediering", "soort": "remediering", "titel": "Remediëring"}),
     ("20X6", {"fase": "Conso2", "map": "20X6_conso2", "soort": "conso", "titel": "Consolidatie 2"}),
+    # Extra jaar: aankopen, verkopen, één btw-verrekening, betalingen en eindejaar, met gemengde boekingen
+    # op één document. De vakexpert zet het per leerling open (tabblad Beheer).
+    ("20X7", {"fase": "Extra jaar", "map": "20X7_extra_jaar", "soort": "extrajaar", "titel": "Extra jaar"}),
 ])
 
 # De categorieën zoals in het menu. Hoofdstuk (kolom in Documenten) -> categorie.
@@ -320,11 +323,12 @@ def controle_info(jaar_docs):
     ])
 
 
-def t_rekeningen(opdrachten, jaar_sleutel):
+def t_rekeningen(opdrachten, jaar_sleutel, taken=TAKEN):
     """Per taak van aankopen en verkopen: de T-rekeningen zoals ze moeten staan
-    na die taak (zonder beginbalans). Voor de controles van die taak."""
+    na die taak (zonder beginbalans). Voor de controles van die taak. In het
+    extra jaar zijn de 'taken' gewoon Aankopen en Verkopen."""
     uit = OrderedDict()
-    for taak in TAKEN:
+    for taak in taken:
         refs = [o["ref"] for o in opdrachten if o["categorie"] == taak]
         if not refs:
             continue
@@ -373,8 +377,11 @@ def main():
                 lening_doc[m.group(1)] = (d["jaar"], d["naam"])
     loopt_tot = defaultdict(str)   # lening -> laatste boekjaar met een termijn
     for r in leningen:
-        if r[7]:
-            loopt_tot[r[0]] = max(loopt_tot[r[0]], r[7])
+        # Het jaar van de vervaldag (ook voor termijnen na het laatste boekjaar
+        # van de case, waar de kolom Boekjaar leeg is).
+        jaar_vd = str(r[2] or "")[-4:] or r[7]
+        if jaar_vd:
+            loopt_tot[r[0]] = max(loopt_tot[r[0]], jaar_vd)
 
     # Open facturen per partij aan het einde van elk jaar (voor de beginbalans).
     def open_bedrag(r):
@@ -538,10 +545,11 @@ def main():
         # In de consolidaties zou deze lijst verraden welk DOC_.. wat is.
         j["controleInfo"] = None if conso else controle_info(jaar_docs)
         if not conso and not cursus:
-            j["controleInfo"]["tRekeningen"] = t_rekeningen(opdrachten, jaar_sleutel)
+            j["controleInfo"]["tRekeningen"] = t_rekeningen(
+                opdrachten, jaar_sleutel, ["Aankopen", "Verkopen"] if info["soort"] == "extrajaar" else TAKEN)
         js_jaren[jaar] = j
 
-        if info["soort"] in ("extra", "remediering"):
+        if info["soort"] in ("extra", "remediering", "extrajaar"):
             sleutel_oefen[jaar] = jaar_sleutel
         # De server krijgt de sleutel van elk jaar (automatisch voorstel bij het nakijken).
         if info["soort"] in ("taak", "conso"):
@@ -570,7 +578,7 @@ def main():
     schrijf_mar(rekeningen, klassen)
 
     with open(os.path.join(REPO, "js", "data-jaren.js"), "w", encoding="utf-8") as f:
-        f.write("// data-jaren.js — de zes boekjaren van de case MetWear (4e jaar).\n")
+        f.write("// data-jaren.js — de zeven boekjaren van de case MetWear (4e jaar).\n")
         f.write("// GEMAAKT MET hulpmiddelen/metwear/maak-app-data.py. Niet met de hand aanpassen:\n")
         f.write("// pas de Excel van de case aan en draai het script opnieuw.\n")
         f.write("//\n")
@@ -582,7 +590,8 @@ def main():
         f.write("var RELATIES = " + json.dumps(relaties, ensure_ascii=False, indent=2) + ";\n")
 
     with open(os.path.join(REPO, "js", "data-sleutel-oefen.js"), "w", encoding="utf-8") as f:
-        f.write("// data-sleutel-oefen.js — de sleutel van 20X4 (extra oefenmateriaal) en 20X5 (remediëring).\n")
+        f.write("// data-sleutel-oefen.js — de sleutel van 20X4 (extra oefenmateriaal), 20X5 (remediëring)\n")
+        f.write("// en 20X7 (extra jaar).\n")
         f.write("// GEMAAKT MET hulpmiddelen/metwear/maak-app-data.py.\n")
         f.write("//\n")
         f.write("// Enkel voor de zelfcontrole in de app (aan te zetten in het tabblad Beheer). Alles in\n")

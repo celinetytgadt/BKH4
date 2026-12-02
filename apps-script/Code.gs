@@ -1,5 +1,5 @@
 /**
- * Boekhoudapp 4e jaar (case MetWear, zes boekjaren) — De MET
+ * Boekhoudapp 4e jaar (case MetWear, zeven boekjaren) — De MET
  * Serverkant: bewaren van werk, indienen ter nakijking, feedback teruggeven.
  *
  * ÉÉN SCRIPT EN ÉÉN SHEET VOOR DE DRIE VESTIGINGEN. In kern 8 had elke
@@ -57,7 +57,7 @@
  *                 deed. Het beheertabblad in de app maakt er een overzicht
  *                 van (wat ging vaak fout?).
  *
- * BOEKJAREN. De case loopt over zes jaren (20X1 … 20X6). Elke verrichting en
+ * BOEKJAREN. De case loopt over zeven jaren (20X1 … 20X7). Elke verrichting en
  * categorie krijgt in de Sheet het jaar ervoor: "20X2 AK01",
  * "20X2 · Aankopen". Enkel de taak (20X2) en de consolidaties (20X3, 20X6)
  * worden ingediend.
@@ -224,6 +224,8 @@ var INSTELLINGEN_UITLEG = [
     "Welke boekjaren en categorieën de leerlingen zien, en waar de zelfcontrole aan staat. Pas dit aan in het tabblad Beheer van de app, niet hier (het is JSON)."],
   ["aanbevolen", "{}",
     "Wat je per leerling aanbeveelt in de remediëring. Pas dit aan in het tabblad Beheer van de app (JSON). Leerlingen zien enkel hun eigen aanbevelingen."],
+  ["openPerLeerling", "{}",
+    "Voor welke leerlingen het extra jaar (20X7) openstaat. Pas dit aan in het tabblad Beheer van de app (JSON). Elke leerling hoort enkel of het voor hem of haar openstaat."],
 ];
 
 // De jaren waarvan de feedback meetelt voor de automatische aanbevelingen
@@ -295,7 +297,8 @@ function doGet(e) {
       var check2 = controleerAanmelding(vest, p.naam, p.code);
       if (!check2.ok) return antwoord(check2);
       return antwoord({ ok: true, feedback: haalFeedbackOp(vest, check2.leerling),
-        aanbevolen: aanbevolenVoor_(check2.leerling) });
+        aanbevolen: aanbevolenVoor_(check2.leerling),
+        openJaren: openJarenVoor_(check2.leerling) });
     }
 
     return antwoord({ ok: false, fout: "onbekende actie" });
@@ -1408,6 +1411,16 @@ function aanbevolenVoor_(leerling) {
   return lijst;
 }
 
+// De boekjaren die de expert enkel voor deze leerling openzette (het extra
+// jaar). Enkel de eigen naam: de lijst met namen verlaat de Sheet niet.
+function openJarenVoor_(leerling) {
+  var sl = normaliseerNaam_(leerling);
+  var per = jsonInstelling_("openPerLeerling");
+  return Object.keys(per).filter(function (jaar) {
+    return Array.isArray(per[jaar]) && per[jaar].indexOf(sl) !== -1;
+  });
+}
+
 /**
  * Een tijdstip uit de Sheet als Date, of null. Meestal is het al een Date,
  * maar een cel die als tekst opgemaakt of ingeplakt werd, geeft een tekst
@@ -1862,8 +1875,8 @@ function klasLezen_() {
    nooit bij: die blijft in de Sheet. Eén functie voor de drie plaatsen waar
    ze weggestuurd worden, zodat een nieuwe instelling niet op één plek
    vergeten kan worden. */
-// "aanbevolen" hoort hier bewust NIET bij: daarin staan namen van
-// leerlingen. Elke leerling krijgt enkel de eigen aanbevelingen, mee met de
+// "aanbevolen" en "openPerLeerling" horen hier bewust NIET bij: daarin
+// staan namen van leerlingen. Elke leerling krijgt enkel de eigen aanbevelingen, mee met de
 // feedback (zie aanbevolenVoor_).
 function publiekeInstellingen_(inst) {
   return {
@@ -1926,6 +1939,7 @@ function haalBeheerOp_(code, vest) {
     klas: klasLezen_(),
     aanbevolen: jsonInstelling_("aanbevolen"),
     aanbevolenAuto: auto,
+    openPerLeerling: jsonInstelling_("openPerLeerling"),
     zelfcontrole: zelfcontroleLezen_(),
   };
 }
