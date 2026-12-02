@@ -8099,13 +8099,7 @@ var JAREN = {
     "titel": "Bankuittreksel FIN04",
     "doc": "20X7/FIN04",
     "betaalstuk": true,
-    "hulpdocs": [
-     {
-      "doc": "20X6/DOC_17",
-      "titel": "Aflossingstabel lening KR-20X6-0412"
-     }
-    ],
-    "relatie": "NovaBank - kredieten"
+    "relatie": "Restaurant Da Rossi bv"
    },
    {
     "ref": "FIN05",
@@ -8113,7 +8107,7 @@ var JAREN = {
     "titel": "Bankuittreksel FIN05",
     "doc": "20X7/FIN05",
     "betaalstuk": true,
-    "relatie": "Restaurant Da Rossi bv"
+    "relatie": "Geldautomaat NovaBank Leuven"
    },
    {
     "ref": "FIN06",
@@ -8121,29 +8115,7 @@ var JAREN = {
     "titel": "Bankuittreksel FIN06",
     "doc": "20X7/FIN06",
     "betaalstuk": true,
-    "relatie": "Geldautomaat NovaBank Leuven"
-   },
-   {
-    "ref": "FIN07",
-    "categorie": "Financiële verrichtingen",
-    "titel": "Bankuittreksel FIN07",
-    "doc": "20X7/FIN07",
-    "betaalstuk": true,
     "relatie": "FOD Financiën - btw"
-   },
-   {
-    "ref": "FIN08",
-    "categorie": "Financiële verrichtingen",
-    "titel": "Bankuittreksel FIN08",
-    "doc": "20X7/FIN08",
-    "betaalstuk": true,
-    "hulpdocs": [
-     {
-      "doc": "20X6/DOC_17",
-      "titel": "Aflossingstabel lening KR-20X6-0412"
-     }
-    ],
-    "relatie": "NovaBank - kredieten"
    },
    {
     "ref": "KAS01",
@@ -8165,19 +8137,6 @@ var JAREN = {
     "categorie": "Eindejaar",
     "titel": "Eindejaar EJ02",
     "doc": "20X7/EJ02",
-    "hulpdocs": [
-     {
-      "doc": "20X6/DOC_17",
-      "titel": "Aflossingstabel lening KR-20X6-0412"
-     }
-    ],
-    "relatie": "MetWear bv"
-   },
-   {
-    "ref": "EJ03",
-    "categorie": "Eindejaar",
-    "titel": "Eindejaar EJ03",
-    "doc": "20X7/EJ03",
     "relatie": "MetWear bv"
    }
   ],
@@ -8202,17 +8161,6 @@ var JAREN = {
      "klasse": "1",
      "rubriek": "14",
      "rekening": "140000",
-     "dc": "C",
-     "relatie": ""
-    },
-    {
-     "bedrag": "2.000",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "1",
-     "rubriek": "17",
-     "rekening": "173000",
      "dc": "C",
      "relatie": ""
     },
@@ -8316,260 +8264,7 @@ var JAREN = {
      "relatie": ""
     },
     {
-     "bedrag": "4.198",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Architectenbureau Lindqvist bv"
-    },
-    {
-     "bedrag": "5.082",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Bakkerij Vandenbroeck bv"
-    },
-    {
-     "bedrag": "2.420",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Basisschool De Regenboog"
-    },
-    {
-     "bedrag": "3.961",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Café De Fiets bv"
-    },
-    {
-     "bedrag": "4.756",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Danscentrum Kowalski vzw"
-    },
-    {
-     "bedrag": "11.786",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Fietsclub De Trappers vzw"
-    },
-    {
-     "bedrag": "5.627",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Hotel De Linde bv"
-    },
-    {
-     "bedrag": "3.226",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Jeugdtheater Applaus vzw"
-    },
-    {
-     "bedrag": "9.039",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Kinderopvang De Kleine Wereld vzw"
-    },
-    {
-     "bedrag": "10.188",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Restaurant Da Rossi bv"
-    },
-    {
-     "bedrag": "10.635",
-     "redenering": "beginbalans",
-     "apko": "A",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "40",
-     "rekening": "400000",
-     "dc": "D",
-     "relatie": "Scouts Sint-Jan Wilsele"
-    },
-    {
-     "bedrag": "4.000",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "42",
-     "rekening": "423000",
-     "dc": "C",
-     "relatie": ""
-    },
-    {
-     "bedrag": "133",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "Bureau & Co bv"
-    },
-    {
-     "bedrag": "2.541",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "Digistore bv"
-    },
-    {
-     "bedrag": "15.004",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "EthiKnit nv"
-    },
-    {
-     "bedrag": "7.937",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "FairFabrics nv"
-    },
-    {
-     "bedrag": "6.558",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "GreenThread bv"
-    },
-    {
-     "bedrag": "6.413",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "KassaTech bv"
-    },
-    {
-     "bedrag": "7.260",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "Lichtpunt bv"
-    },
-    {
-     "bedrag": "605",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "Stroomkracht nv"
-    },
-    {
-     "bedrag": "43.706",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "Terra Outdoor bv"
-    },
-    {
-     "bedrag": "4.235",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "44",
-     "rekening": "440000",
-     "dc": "C",
-     "relatie": "Winkelinrichting Rek & Co bv"
-    },
-    {
-     "bedrag": "180",
-     "redenering": "beginbalans",
-     "apko": "P",
-     "stijgtDaalt": "+",
-     "klasse": "4",
-     "rubriek": "48",
-     "rekening": "488000",
-     "dc": "C",
-     "relatie": ""
-    },
-    {
-     "bedrag": "82.756",
+     "bedrag": "53.102",
      "redenering": "beginbalans",
      "apko": "A",
      "stijgtDaalt": "+",
@@ -8634,25 +8329,21 @@ var JAREN = {
     {
      "doc": "BTW01",
      "betaling": [
-      "FIN07"
+      "FIN06"
      ]
     }
    ],
    "interne": [
-    "FIN06",
+    "FIN05",
     "KAS01"
    ],
    "leningOpname": [],
-   "afbetalingen": [
-    "FIN04",
-    "FIN08"
-   ],
-   "laatsteBank": "FIN08",
+   "afbetalingen": [],
+   "laatsteBank": "FIN06",
    "laatsteKas": "KAS01",
    "eindejaar": {
     "afschrijvingen": "EJ01",
-    "voorraad": "EJ03",
-    "lening": "EJ02"
+    "voorraad": "EJ02"
    },
    "tRekeningen": {
     "Aankopen": {
