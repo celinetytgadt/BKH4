@@ -237,9 +237,16 @@
   function categorieZichtbaar(jaar, cat) {
     if (!jaarZichtbaar(jaar)) return false;
     if (cat === "Beginbalans" || alleOpen()) return true;
-    if (!jaarSoort(jaar).perCategorie) return true;
     var z = leesZichtbaarheid()[jaar];
     if (cat === "Resultaatverwerking" || cat === "Eindbalans") cat = "Eindejaar";
+    // Het extra jaar: voor iedereen open = alles; anders de delen die de
+    // vakexpert voor deze leerling aanvinkte (geen lijst = alles).
+    if (jaarSoort(jaar).perLeerling) {
+      if (z && z.open) return true;
+      var oc = (window.OPEN_CATS || {})[jaar];
+      return !Array.isArray(oc) || oc.indexOf(cat) !== -1;
+    }
+    if (!jaarSoort(jaar).perCategorie) return true;
     return !!(z && z.cats && z.cats[cat]);
   }
 

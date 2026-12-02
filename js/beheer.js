@@ -281,7 +281,7 @@
         "<td>" + vinkje("zicht-jaar", jaar, "", z.open, false, soort.perLeerling ? "voor iedereen" : "zichtbaar") + "</td><td>";
       if (soort.perLeerling) {
         html += '<span class="beheer-nog">aankopen, verkopen, btw, financiële verrichtingen en eindejaar: het hele jaar in één keer. ' +
-          "Of je zet het open voor enkele leerlingen (zie verder).</span>";
+          "Of je zet het per leerling en per deel open (zie verder).</span>";
       } else if (soort.perCategorie) {
         html += ZICHTBAAR_CATEGORIEEN.filter(function (c) { return J.categorieVolgorde.indexOf(c) !== -1; })
           .map(function (c) { return vinkje("zicht-cat", jaar, c, !!z.cats[c], !z.open, c); }).join("");
@@ -355,29 +355,71 @@
     return Object.keys(JAREN).filter(function (j) { return (JAAR_SOORTEN[JAREN[j].soort] || {}).perLeerling; });
   }
 
+  // De delen van een jaar die je per leerling openzet (aankopen, verkopen, …).
+  function perLeerlingCats(jaar) {
+    return JAREN[jaar].categorieVolgorde.filter(function (c) { return c !== "Beginbalans"; });
+  }
+
+  // model.perLeerling[jaar] = { "lottev": ["Aankopen", "Verkopen"], … }.
+  // Vroeger was het een lijst namen (alles open): die zetten we hier om.
+  function normaliseerPerLeerling() {
+    Object.keys(model.perLeerling).forEach(function (jaar) {
+      var x = model.perLeerling[jaar];
+      if (!JAREN[jaar]) return;
+      if (Array.isArray(x)) {
+        var obj = {};
+        x.forEach(function (sl) { obj[sl] = perLeerlingCats(jaar).slice(); });
+        model.perLeerling[jaar] = obj;
+      } else if (!x || typeof x !== "object") {
+        delete model.perLeerling[jaar];
+      }
+    });
+  }
+
+  function openDelen(jaar, sl) {
+    var x = model.perLeerling[jaar];
+    return (x && Array.isArray(x[sl])) ? x[sl] : [];
+  }
+
+  function zetOpenDelen(jaar, sl, lijst) {
+    var volgorde = perLeerlingCats(jaar);
+    lijst = volgorde.filter(function (c) { return lijst.indexOf(c) !== -1; });
+    var x = model.perLeerling[jaar] || (model.perLeerling[jaar] = {});
+    if (lijst.length) x[sl] = lijst;
+    else delete x[sl];
+    if (!Object.keys(x).length) delete model.perLeerling[jaar];
+  }
+
   function htmlPerLeerling() {
     var jaren = perLeerlingJaren();
     if (!jaren.length) return "";
     var leerlingen = model.klas.filter(function (l) { return !l.weg && String(l.naam || "").trim(); });
-    var rijen = leerlingen.map(function (l) {
-      var sl = sleutelNaam(l.naam);
-      return "<tr><th>" + esc(l.naam) + "</th>" + jaren.map(function (jaar) {
-        var aan = (model.perLeerling[jaar] || []).indexOf(sl) !== -1;
-        return '<td class="beheer-midden"><input type="checkbox" data-role="per-leerling" data-naam="' + esc(sl) + '" data-jaar="' + esc(jaar) + '"' +
-          (aan ? " checked" : "") + ' title="' + esc(jaar) + " openzetten voor " + esc(l.naam) + '"></td>';
-      }).join("") + "</tr>";
-    }).join("");
-    var titels = jaren.map(function (j) { return j + " · " + JAREN[j].titel; });
+    return jaren.map(function (jaar) {
+      var cats = perLeerlingCats(jaar);
+      var rijen = leerlingen.map(function (l) {
+        var sl = sleutelNaam(l.naam);
+        var open = openDelen(jaar, sl);
+        var alles = open.length === cats.length;
+        return "<tr><th>" + esc(l.naam) + "</th>" +
+          '<td class="beheer-midden"><input type="checkbox" data-role="per-leerling-alles" data-naam="' + esc(sl) + '" data-jaar="' + esc(jaar) + '"' +
+          (alles ? " checked" : "") + ' title="Alles van ' + esc(jaar) + " openzetten voor " + esc(l.naam) + '"></td>' +
+          cats.map(function (c) {
+            return '<td class="beheer-midden"><input type="checkbox" data-role="per-leerling" data-naam="' + esc(sl) + '" data-jaar="' + esc(jaar) + '" data-cat="' + esc(c) + '"' +
+              (open.indexOf(c) !== -1 ? " checked" : "") + ' title="' + esc(c) + " openzetten voor " + esc(l.naam) + '"></td>';
+          }).join("") + "</tr>";
+      }).join("");
 
-    return '<div class="paneel">' +
-      "<h2>" + esc(titels.join(", ")) + ": voor welke leerlingen?</h2>" +
-      "<p>Vink aan welke leerlingen dit jaar zien. Het staat dan in hun keuzelijst van de boekjaren; de andere leerlingen zien het niet. " +
-      "Staat het hierboven op <em>voor iedereen</em>, dan zien alle leerlingen van deze vestiging het.</p>" +
-      (rijen
-        ? '<table class="beheer-tabel beheer-aanbevolen"><thead><tr><th>leerling</th>' +
-          jaren.map(function (j) { return "<th>" + esc(j) + "</th>"; }).join("") + "</tr></thead><tbody>" + rijen + "</tbody></table>"
-        : "<p>Nog geen leerlingen.</p>") +
-      "</div>";
+      return '<div class="paneel">' +
+        "<h2>" + esc(jaar + " · " + JAREN[jaar].titel) + ": wat ziet welke leerling?</h2>" +
+        "<p>Vink per leerling aan welke delen open staan. Zo kan één leerling al alles zien en een andere eerst enkel de aankopen. " +
+        "Een leerling zonder vinkje ziet dit jaar niet. <em>Eindejaar</em> opent ook de resultaatverwerking en de eindbalans. " +
+        "Staat het jaar hierboven op <em>voor iedereen</em>, dan zien alle leerlingen van deze vestiging alles.</p>" +
+        (rijen
+          ? '<table class="beheer-tabel beheer-aanbevolen"><thead><tr><th>leerling</th><th>alles</th>' +
+            cats.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + rijen + "</tbody></table>"
+          : "<p>Nog geen leerlingen.</p>") +
+        "</div>";
+    }).join("");
   }
 
   /* ---------- Overzicht van de zelfcontrole ---------- */
@@ -543,6 +585,7 @@
     model.aanbevolen = leesJson(r.aanbevolen || model.instellingen.aanbevolen);
     model.auto = leesJson(r.aanbevolenAuto);
     model.perLeerling = leesJson(r.openPerLeerling || model.instellingen.openPerLeerling);
+    normaliseerPerLeerling();
     model.zc = Array.isArray(r.zelfcontrole) ? r.zelfcontrole : [];
     // Die twee gaan als tekst (JSON) naar de Sheet; hier werken we met het object.
     delete model.instellingen.aanbevolen;
@@ -719,10 +762,15 @@
         if (rol === "zicht-zc") { zichtVoor(t.dataset.jaar).zelfcontrole = t.checked; return; }
         if (rol === "zicht-extra") { zichtVoor(t.dataset.jaar)[t.dataset.cat] = t.checked; return; }
         if (rol === "per-leerling") {
-          var open = (model.perLeerling[t.dataset.jaar] || []).filter(function (n) { return n !== t.dataset.naam; });
-          if (t.checked) open.push(t.dataset.naam);
-          if (open.length) model.perLeerling[t.dataset.jaar] = open;
-          else delete model.perLeerling[t.dataset.jaar];
+          var open = openDelen(t.dataset.jaar, t.dataset.naam).filter(function (c) { return c !== t.dataset.cat; });
+          if (t.checked) open.push(t.dataset.cat);
+          zetOpenDelen(t.dataset.jaar, t.dataset.naam, open);
+          herteken();
+          return;
+        }
+        if (rol === "per-leerling-alles") {
+          zetOpenDelen(t.dataset.jaar, t.dataset.naam, t.checked ? perLeerlingCats(t.dataset.jaar) : []);
+          herteken();
           return;
         }
         if (rol === "aanbevolen") {
