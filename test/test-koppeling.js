@@ -159,6 +159,8 @@ const bestandMet = (naam) => Object.values(drive).find((f) => f.name === naam &&
 const opgehaald = [];      // welke adressen het script via UrlFetchApp opvroeg
 
 const props = {};
+const mails = [];          // wat het script via MailApp verstuurde
+let mailKapot = false;     // nagebootst: nog geen toestemming voor mail
 let laatsteAlert = "";
 let prompts = [];          // wat de "leerkracht" na elkaar in prompts tikt
 let actieveRij = 2;
@@ -167,7 +169,7 @@ let actiefBlad = "Inzendingen LEU";
 const omgeving = {
   console, JSON, Date, Math, String, Number, Object, Array, Error, isNaN, parseInt, parseFloat,
   SpreadsheetApp: {
-    getActiveSpreadsheet: () => ss,
+    getActiveSpreadsheet: () => Object.assign(ss, { getUrl: () => "https://docs.google.com/spreadsheets/d/TEST/edit" }),
     getActiveSheet: () => { const s = sheets[actiefBlad]; s.actieveRij = actieveRij; return s; },
     flush: () => {},
     getUi: () => ({
@@ -195,6 +197,10 @@ const omgeving = {
     },
   },
   Session: { getScriptTimeZone: () => "Europe/Brussels" },
+  MailApp: {
+    getRemainingDailyQuota: () => 100,
+    sendEmail: (m) => { if (mailKapot) throw new Error("Exception: You do not have permission to call MailApp.sendEmail"); mails.push(m); },
+  },
   Utilities: {
     newBlob: (tekst) => ({ tekst: String(tekst) }),
     formatDate: (d, tz, pat) => {
@@ -358,6 +364,26 @@ async function kiesJaar(win, jaar) {
   check("mededeling enkel bij Tielt-Winge",
     sheets["Instellingen TW"].rijen.some((x) => x[0] === "mededeling" && /TW/.test(x[1])) &&
     !sheets["Instellingen LEU"].rijen.some((x) => x[0] === "mededeling" && x[1]));
+  console.log("\n2b. Mail bij indienen");
+  r = await post({ actie: "beheerBewaren", vestiging: "TW", expertcode: "3333",
+    instellingen: { meldingMail: " juf@school.be; ook@school.be, geenadres juf@school.be" } });
+  check("mailadres bewaard, opgekuist", r.ok && sheets["Instellingen TW"].rijen.find((x) => x[0] === "meldingMail")[1] === "juf@school.be, ook@school.be",
+    sheets["Instellingen TW"].rijen.find((x) => x[0] === "meldingMail"));
+  check("mailadres niet in de publieke instellingen", !("meldingMail" in r.instellingen) &&
+    !/juf@/.test(JSON.stringify(await get({ actie: "instellingen", vestiging: "TW" }))), r.instellingen);
+  let bh = await get({ actie: "beheer", vestiging: "TW", expertcode: "3333" });
+  check("beheer krijgt het mailadres terug", bh.meldingMail === "juf@school.be, ook@school.be", bh.meldingMail);
+  bh = await get({ actie: "beheer", vestiging: "LEU", expertcode: "1111" });
+  check("Leuven heeft (nog) geen mailadres", bh.meldingMail === "", bh.meldingMail);
+  r = await post({ actie: "beheerTestmail", vestiging: "TW", expertcode: "1111", adres: "juf@school.be" });
+  check("testmail vraagt de expertcode van die vestiging", !r.ok && mails.length === 0, r);
+  r = await post({ actie: "beheerTestmail", vestiging: "TW", expertcode: "3333", adres: "juf@school.be" });
+  check("testmail vertrekt", r.ok && mails.length === 1 && mails[0].to === "juf@school.be" && /Tielt-Winge/.test(mails[0].subject), [r, mails]);
+  mailKapot = true;
+  r = await post({ actie: "beheerTestmail", vestiging: "TW", expertcode: "3333", adres: "juf@school.be" });
+  check("testmail zonder toestemming: uitleg met toestemmingMail", !r.ok && /toestemmingMail/.test(r.uitleg), r);
+  mailKapot = false;
+  mails.length = 0;
   r = await post({ actie: "beheerBewaren", vestiging: "LEU", expertcode: "fout", klas: [] });
   check("verkeerde expertcode geweigerd, klas onaangeroerd", !r.ok && sheets["Klas LEU"].rijen.slice(1).filter((x) => x[0]).length === 2, r);
   sheets["Klas SKW"].zet(2, 1, "Amal T.");
@@ -576,11 +602,22 @@ async function kiesJaar(win, jaar) {
   check("bewaard werk (alle jaren) wordt teruggelezen", a.ok && a.gevonden && !!a.state.jaren["20X2"].boekingen.AK01, a.ok && Object.keys(a.state));
   check("lezen enkel via het toegelaten Drive-adres",
     opgehaald.length > 0 && opgehaald.every((u) => u.indexOf("https://www.googleapis.com/drive/v3/files/") === 0), opgehaald);
+  const mailsLeu = mails.length;
   a = await post({ actie: "indienen", vestiging: "TW", naam: "Lotte V.", code: codeTw,
     items: [{ ref: "20X2 AK01", categorie: "20X2 · " + AK1, status: "niet begonnen", boeking: "", lijnen: [] }] });
   check("inzending Tielt-Winge aanvaard", a.ok === true, a);
+  check("mail bij indienen in Tielt-Winge: leerling, school, categorie en verrichting",
+    mails.length === 1 && mails[0].to === "juf@school.be,ook@school.be" && /Lotte V\./.test(mails[0].subject) &&
+    /Lotte V\. \(Tielt-Winge\)/.test(mails[0].body) && mails[0].body.indexOf("20X2 · " + AK1 + " — 1 verrichting: 20X2 AK01") !== -1 &&
+    /docs\.google\.com/.test(mails[0].body), mails);
   check("inzending van Tielt-Winge in Inzendingen TW", inzTw.getLastRow() === 2 && inzTw.cel(2, 4) === "20X2 AK01", inzTw.rijen);
   check("Leuven-rij AK01 blijft de laatste van Leuven", rij("20X2 AK01")[9] === "JA", rij("20X2 AK01"));
+  mailKapot = true;
+  a = await post({ actie: "indienen", vestiging: "TW", naam: "Lotte V.", code: codeTw,
+    items: [{ ref: "20X2 AK01", categorie: "20X2 · " + AK1, status: "niet begonnen", boeking: "", lijnen: [] }] });
+  check("mail mislukt: inzending toch aanvaard", a.ok === true, a);
+  mailKapot = false;
+  check("Leuven zonder adres: geen mail bij de inzendingen van Leuven", mails.length === 1 && mailsLeu === 0, [mails.length, mailsLeu]);
 
   console.log("\n9. Feedback vrijgeven en aanbevelingen");
   actiefBlad = "Klas LEU";
@@ -737,16 +774,17 @@ async function kiesJaar(win, jaar) {
   console.log("\n12. Beperkte toegang (appsscript.json)");
   const manifest = JSON.parse(fs.readFileSync(path.join(BRON, "apps-script/appsscript.json"), "utf8"));
   const scopes = (manifest.oauthScopes || []).slice().sort();
-  check("enkel de vier beperkte toegangen", JSON.stringify(scopes) === JSON.stringify([
+  check("enkel de vijf beperkte toegangen", JSON.stringify(scopes) === JSON.stringify([
     "https://www.googleapis.com/auth/drive.file",
     "https://www.googleapis.com/auth/script.container.ui",
     "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.send_mail",
     "https://www.googleapis.com/auth/spreadsheets.currentonly",
   ]), scopes);
   check("UrlFetch beperkt tot het Drive-adres", JSON.stringify(manifest.urlFetchWhitelist) === JSON.stringify(["https://www.googleapis.com/drive/v3/files/"]));
   check("geavanceerde dienst Drive v3 aan", (manifest.dependencies.enabledAdvancedServices || []).some((d) => d.userSymbol === "Drive" && d.version === "v3"));
   const code = CODE_GS + SLEUTEL_GS;
-  const verboden = ["DriveApp.", "SpreadsheetApp.openById", "SpreadsheetApp.openByUrl", "GmailApp", "MailApp", "DocumentApp", "CalendarApp", "FormApp"];
+  const verboden = ["DriveApp.", "SpreadsheetApp.openById", "SpreadsheetApp.openByUrl", "GmailApp", "DocumentApp", "CalendarApp", "FormApp"];
   check("geen diensten die meer toegang vragen", verboden.every((v) => code.indexOf(v) === -1), verboden.filter((v) => code.indexOf(v) !== -1));
   const appCode = ["js/data-jaren.js", "js/data-sleutel-oefen.js", "js/data-opdrachten.js"].map((b) => fs.readFileSync(path.join(BRON, b), "utf8")).join("\n");
   check("de oplossing van de taak en de consolidaties staat niet in de app",
@@ -813,6 +851,22 @@ async function kiesJaar(win, jaar) {
     /0%/.test(pagina().querySelector(".beheer-zc").textContent), pagina().querySelector(".beheer-zc") && pagina().querySelector(".beheer-zc").textContent);
   check("taken: de nieuwe namen", !!pagina().querySelector('[data-role="taak"][data-cat="20X3 · Consolidatie"]') &&
     !pagina().querySelector('[data-role="taak"][data-cat="20X4 · Aankopen"]'));
+  // Mail bij indienen: veld, controle van het adres en de testmail.
+  const mailVeld = () => pagina().querySelector('[data-role="mail"]');
+  check("beheer: veld voor de mail bij indienen, nog leeg", !!mailVeld() && mailVeld().value === "" && /Melding bij indienen/.test(pagina().textContent));
+  mailVeld().value = "juf@school";
+  mailVeld().dispatchEvent(new w.Event("input", { bubbles: true }));
+  pagina().querySelector('[data-role="bewaren"]').click();
+  await wacht(50);
+  check("ongeldig adres: niet bewaard, met uitleg", /geen geldig e-mailadres/.test(pagina().textContent) &&
+    !sheets["Instellingen LEU"].rijen.find((x) => x[0] === "meldingMail")[1], pagina().querySelector(".beheer-melding") && pagina().querySelector(".beheer-melding").textContent);
+  mailVeld().value = "leuven@school.be";
+  mailVeld().dispatchEvent(new w.Event("input", { bubbles: true }));
+  const voorTest = mails.length;
+  pagina().querySelector('[data-role="testmail"]').click();
+  await wacht(80);
+  check("testmail vanuit beheer", mails.length === voorTest + 1 && mails[mails.length - 1].to === "leuven@school.be" &&
+    /Testmail verstuurd naar leuven@school\.be/.test(pagina().textContent), pagina().textContent.slice(-400));
   // Btw-verrekening van 20X2 openzetten en bewaren.
   const btw = pagina().querySelector('[data-role="zicht-cat"][data-jaar="20X2"][data-cat="Btw-verrekening"]');
   btw.checked = true;
@@ -824,6 +878,7 @@ async function kiesJaar(win, jaar) {
   await wacht(100);
   const instL = (k) => sheets["Instellingen LEU"].rijen.find((x) => x[0] === k)[1];
   check("zichtbaarheid bewaard in de Sheet", JSON.parse(instL("zichtbaarheid"))["20X2"].cats["Btw-verrekening"] === true, instL("zichtbaarheid"));
+  check("mailadres bewaard in de Sheet", instL("meldingMail") === "leuven@school.be", instL("meldingMail"));
   check("aanbevolen bewaard in de Sheet", !JSON.parse(instL("aanbevolen")).lottev && JSON.parse(instL("aanbevolen")).youssefb.length === 1, instL("aanbevolen"));
   check("extra jaar per leerling en per deel bewaard in de Sheet",
     JSON.stringify(JSON.parse(instL("openPerLeerling"))["20X7"]) === JSON.stringify({ lottev: ["Aankopen", "Verkopen", "Btw-verrekening", "Financiële verrichtingen", "Eindejaar"], youssefb: ["Aankopen"] }), instL("openPerLeerling"));
