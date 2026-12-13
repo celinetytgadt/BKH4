@@ -35,7 +35,7 @@ vestiging hoort overal mee bij de naam.
 
 ## Zo weinig mogelijk toegang
 
-Het script vraagt enkel deze vier toegangen (vastgelegd in
+Het script vraagt enkel deze vijf toegangen (vastgelegd in
 `apps-script/appsscript.json`, het "manifest"):
 
 | Toegang | Wat het script ermee mag |
@@ -44,6 +44,7 @@ Het script vraagt enkel deze vier toegangen (vastgelegd in
 | *Inhoud weergeven en uitvoeren in Google-apps* | het menu Boekhoudapp en de vensters in de Sheet |
 | *Alleen de Drive-bestanden zien en beheren die met deze app zijn geopend of gemaakt* | enkel de map die het script zelf aanmaakt en de werkbestanden erin. De rest van de Drive is onzichtbaar voor het script |
 | *Verbinding maken met een externe service* | nodig om de werkbestanden terug te lezen. In het manifest staat dat het script enkel het Drive-adres van Google mag aanspreken (`https://www.googleapis.com/drive/v3/files/`), geen andere adressen |
+| *E-mail verzenden als jij* | enkel voor de melding bij indienen (tabblad Beheer). Het script kan mail versturen, niet lezen. Zonder ingevuld adres vertrekt er niets |
 
 Waarom die laatste? Met de beperkte Drive-toegang kan het script bestanden
 wel schrijven, maar niet lezen via de gewone Drive-dienst. Het leest ze
@@ -293,6 +294,16 @@ aanmelden.
 Implementaties beheren → potlood → Versie: Nieuwe versie → Implementeren.**
 De URL blijft dezelfde. Dat moet nu nog maar één keer in plaats van drie keer.
 
+**Mail bij indienen.** In het tabblad Beheer vul je onder *Melding bij
+indienen* een e-mailadres in (per vestiging). Telkens een leerling op
+Indienen klikt, krijg je een korte mail: wie, wanneer en welke categorieën.
+Leeg = geen mail. De eerste keer: plak `appsscript.json` en `Code.gs`, kies
+in de editor de functie `toestemmingMail`, klik **Uitvoeren** en geef
+toestemming; maak daarna een nieuwe versie (zie hierboven). Met de knop
+*Testmail sturen* in Beheer controleer je of het werkt. Google laat per dag
+een beperkt aantal mails toe (100 met een gewoon account, 1500 met een
+schoolaccount); is dat op, dan komt de inzending gewoon binnen, zonder mail.
+
 **Veiligheid.** Enkel wie toegang heeft tot de Sheet en de map ziet het werk.
 Leerlingen krijgen enkel terug wat bij hun eigen vestiging, naam én code
 hoort. Het sleutelwoord in `config-koppeling.js` is een drempel, geen
@@ -304,7 +315,7 @@ wachtwoord.
 
 | Bestand | Waarvoor |
 |---|---|
-| `apps-script/appsscript.json` | het manifest: de vier beperkte toegangen, de dienst Drive en de web-app-instellingen |
+| `apps-script/appsscript.json` | het manifest: de vijf beperkte toegangen, de dienst Drive en de web-app-instellingen |
 | `apps-script/Code.gs` | de serverkant; bovenaan `SLEUTEL` en `VESTIGINGEN` |
 | `apps-script/SleutelCase.gs` | de oplossing van de taak en de consolidaties, voor het tabblad Sleutel, en bij welk hoofdstuk elk document hoort (gemaakt met `hulpmiddelen/metwear/maak-app-data.py`) |
 | `js/config-koppeling.js` | de web-app-URL, het sleutelwoord en de drie vestigingen |

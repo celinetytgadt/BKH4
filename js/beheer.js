@@ -12,6 +12,7 @@
  *   • de welkomsttekst, een mededeling, en de links naar de cursus en de
  *     handleiding
  *   • een overzicht van de zelfcontrole: wat ging vaak fout?
+ *   • een e-mailadres dat een melding krijgt telkens een leerling indient
  *
  * Alles komt terecht in de tabbladen van díé vestiging in de Google Sheet
  * ("Klas LEU", "Taken LEU", "Instellingen LEU" …). Alles is per vestiging:
@@ -40,7 +41,10 @@
   var school = "";
   var expertcode = "";
   var bezig = false;
-  var melding = null;     // { soort: "ok" | "fout" | "info", tekst: "…" (platte tekst) }
+  var melding = null;
+  // De knop "Testmail sturen": bezig, en wat er terugkwam ({ soort, tekst }).
+  var testBezig = false;
+  var testMelding = null;     // { soort: "ok" | "fout" | "info", tekst: "…" (platte tekst) }
 
   // Het element waarop de luisteraars al liggen. app.js bouwt de pagina bij
   // elke wijziging opnieuw op, maar hergebruikt daarvoor altijd hetzelfde
@@ -58,7 +62,7 @@
   var model = leegModel();
 
   function leegModel() {
-    return { instellingen: {}, taken: [], klas: [], zicht: {}, aanbevolen: {}, auto: {}, zc: [], perLeerling: {} };
+    return { instellingen: {}, taken: [], klas: [], zicht: {}, aanbevolen: {}, auto: {}, zc: [], perLeerling: {}, mail: "" };
   }
 
   function api() { return window.KOPPELING_API || null; }
@@ -513,6 +517,73 @@
       "</div>";
   }
 
+  /* ======================================================================
+     Melding bij indienen
+     ====================================================================== */
+
+  // Wat er in het veld staat, gesplitst in geldige en ongeldige adressen.
+  // Komma, puntkomma of spatie ertussen. Dezelfde regel als op de server.
+  function mailAdressen(tekst) {
+    var goed = [], fout = [];
+    String(tekst || "").split(/[\s,;]+/).forEach(function (a) {
+      a = a.trim();
+      if (!a) return;
+      if (/^[^@\s<>()"]+@[^@\s<>()"]+\.[^@\s<>()"]+$/.test(a)) goed.push(a); else fout.push(a);
+    });
+    return { goed: goed, fout: fout };
+  }
+
+  function htmlMail() {
+    var m = testMelding ? '<p class="beheer-melding beheer-' + testMelding.soort + '">' + esc(testMelding.tekst) + "</p>" : "";
+    return '<div class="paneel">' +
+      "<h2>Melding bij indienen</h2>" +
+      '<label class="beheer-veld"><span class="beheer-label">E-mailadres voor de melding</span>' +
+      '<input type="text" data-role="mail" value="' + esc(model.mail || "") + '" placeholder="bv. naam@school.be" ' +
+      'autocomplete="email" inputmode="email">' +
+      '<span class="beheer-uitleg">Telkens een leerling van ' + esc(schoolLabel()) + " op <em>Indienen</em> klikt, " +
+      "krijg je een korte mail: wie, wanneer en welke categorieën. Meer dan één adres? Zet er een komma tussen. " +
+      "Leeg = geen mail. Klik daarna onderaan op <em>Bewaren</em>.</span></label>" +
+      '<p class="beheer-rij"><button type="button" data-role="testmail"' + (testBezig || bezig ? " disabled" : "") + ">" +
+      (testBezig ? "Bezig met versturen…" : "Testmail sturen") + "</button></p>" + m +
+      "</div>";
+  }
+
+  function stuurTestmail() {
+    var a = api();
+    if (!a || testBezig || !ontgrendeld || !school) return;
+    var adr = mailAdressen(model.mail);
+    if (adr.fout.length) { testMelding = { soort: "fout", tekst: "Dit is geen geldig e-mailadres: " + adr.fout.join(", ") }; herteken(); return; }
+    if (!adr.goed.length) { testMelding = { soort: "fout", tekst: "Vul eerst een e-mailadres in." }; herteken(); return; }
+    var voorVestiging = school;
+    testBezig = true;
+    testMelding = { soort: "info", tekst: "Bezig met versturen…" };
+    herteken();
+    a.stuurVoor(voorVestiging, {
+      actie: "beheerTestmail",
+      sleutel: a.sleutelVoor(voorVestiging),
+      expertcode: expertcode,
+      adres: adr.goed.join(","),
+    })
+      .then(function (r) {
+        testBezig = false;
+        if (school !== voorVestiging) { herteken(); return; }
+        if (r && r.ok) {
+          testMelding = { soort: "ok", tekst: "Testmail verstuurd naar " + (r.adressen || adr.goed).join(", ") + ". Kijk ook even in je map met ongewenste mail." };
+        } else if (r && r.fout === "onbekende actie") {
+          testMelding = { soort: "fout", tekst: "Het script in de Google Sheet kent de mail nog niet. Plak de nieuwe Code.gs en maak een nieuwe implementatie." };
+        } else {
+          testMelding = { soort: "fout", tekst: r && r.uitleg ? r.uitleg : "De testmail kon niet vertrekken" + (r && r.fout ? " (melding van de server: " + r.fout + ")" : "") + "." };
+        }
+        herteken();
+      })
+      .catch(function (err) {
+        testBezig = false;
+        console.error(err);
+        testMelding = { soort: "fout", tekst: a.foutUitleg(err) };
+        herteken();
+      });
+  }
+
   function htmlOpen() {
     return '<h1 class="pagina-titel">Beheer</h1>' +
       '<p class="pagina-subtitel">' + esc(schoolLabel()) +
@@ -520,7 +591,7 @@
       '<div class="paneel">' + htmlSchoolKeuze() +
       '<p class="keuze-nota">Een andere school kiezen zet dit tabblad op slot; je geeft dan de expertcode van die vestiging in. ' +
       "Wat niet bewaard is, gaat verloren.</p></div>" +
-      htmlZichtbaarheid() + htmlKlas() + htmlPerLeerling() + htmlAanbevolen() + htmlTaken() + htmlTeksten() + htmlZelfcontrole() +
+      htmlZichtbaarheid() + htmlKlas() + htmlPerLeerling() + htmlAanbevolen() + htmlTaken() + htmlTeksten() + htmlMail() + htmlZelfcontrole() +
       '<div class="paneel beheer-voet">' +
       '<button type="button" class="btn-primair" data-role="bewaren"' + (bezig ? " disabled" : "") + ">" +
       (bezig ? "Bezig met bewaren…" : "Bewaren") + "</button> " +
@@ -580,6 +651,8 @@
   }
 
   function neemOver(r) {
+    model.mail = r.meldingMail || "";
+    testMelding = null;
     model.instellingen = r.instellingen || {};
     model.zicht = leesJson(model.instellingen.zichtbaarheid);
     model.aanbevolen = leesJson(r.aanbevolen || model.instellingen.aanbevolen);
@@ -603,6 +676,12 @@
     if (!a || bezig) return;                 // één keer tegelijk, nooit meer
     if (!ontgrendeld || !school) { herteken(); return; }
     var voorVestiging = school;
+    var foutMail = mailAdressen(model.mail).fout;
+    if (foutMail.length) {
+      zegFout("Niet bewaard: dit is geen geldig e-mailadres bij Melding bij indienen: " + foutMail.join(", "));
+      herteken();
+      return;
+    }
     bezig = true;
     zegBezig("Bezig met bewaren…");
     herteken();
@@ -618,6 +697,7 @@
 
     var instellingen = {};
     Object.keys(model.instellingen).forEach(function (k) { instellingen[k] = model.instellingen[k]; });
+    instellingen.meldingMail = mailAdressen(model.mail).goed.join(", ");
     instellingen.zichtbaarheid = JSON.stringify(model.zicht);
     instellingen.aanbevolen = JSON.stringify(model.aanbevolen);
     instellingen.openPerLeerling = JSON.stringify(model.perLeerling);
@@ -704,6 +784,7 @@
     for (var i = 0; i < taken.length; i++) {
       if (String(links[taken[i].categorie] || "") !== String(taken[i].link || "")) return false;
     }
+    if (String(r.meldingMail || "") !== mailAdressen(model.mail).goed.join(", ")) return false;
     var inst = r.instellingen || {};
     if (String(inst.zichtbaarheid || "") !== JSON.stringify(model.zicht)) return false;
     var sleutels = Object.keys(model.instellingen).filter(function (k) { return k !== "zichtbaarheid"; });
@@ -746,6 +827,7 @@
         var t = e.target;
         var rol = t.dataset && t.dataset.role;
         if (rol === "expertcode") { expertcode = t.value; return; }
+        if (rol === "mail") { model.mail = t.value; return; }
         if (rol === "inst") { model.instellingen[t.dataset.sleutel] = t.value; return; }
         if (rol === "taak") { taakVoor(t.dataset.cat).link = t.value; return; }
         if (rol === "klas-naam") { model.klas[+t.dataset.i].naam = t.value; return; }
@@ -832,6 +914,7 @@
           herteken();
           return;
         }
+        if (rol === "testmail") { stuurTestmail(); return; }
         if (rol === "bewaren") { bewaar(); return; }
         if (rol === "opnieuw") { ontgrendel(expertcode); return; }
       });
